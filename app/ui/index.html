@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Free LLM Stack</title>
+<link rel="stylesheet" href="theme.css">
+<script src="theme-boot.js"></script>
+<script src="marble.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3.5 8.5 12 13l8.5-4.5z"/><path d="M3.5 12.5 12 17l8.5-4.5"/><path d="M3.5 16.5 12 21l8.5-4.5"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0z"/><path d="M19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></symbol>
+<symbol id="i-relay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12.5"/><path d="m13.5 5 3 3-3 3"/><path d="M20 16H7.5"/><path d="m10.5 13-3 3 3 3"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8.5-8.5"/><path d="m16.5 7 2.5 2.5"/><path d="m14 9.5 2 2"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17.5a8 8 0 1 1 15 0"/><path d="m12 15 3.5-5"/><circle cx="12" cy="15.5" r="1.2"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5"/><path d="M12.5 15h4.5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></symbol>
+<symbol id="i-diamond" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/></symbol>
+<symbol id="i-tri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 20.5 19h-17z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-ledger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M5.6 18.4l1.3-1.3M17.1 6.9l1.3-1.3"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A7.5 7.5 0 0 1 9.8 4.5a7.5 7.5 0 1 0 9.7 9.7z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1"/><path d="M17.5 3.5v3.4h-3.4"/><path d="M6.5 20.5v-3.4h3.4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M10 4.5h4M6.5 7l1 12.5h9l1-12.5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-robot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="7.5" width="15" height="11" rx="3"/><path d="M12 7.5V4.5"/><circle cx="12" cy="3.8" r="0.9"/><circle cx="9.3" cy="13" r="1.1"/><circle cx="14.7" cy="13" r="1.1"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+</svg>
+<header class="titlebar">
+  <img src="../assets/icon.png" alt="" class="logo">
+  <span class="app-name">Free LLM Stack</span>
+  <span class="pill" hidden><span id="title-state"></span></span>
+  <div class="tb-actions">
+    <button class="tb-btn" id="tb-palette" title="Search (Ctrl+K)"><svg class="i"><use href="#i-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+    <button class="tb-btn icon" id="tb-theme" title="Light / dark (Ctrl+Shift+L)"><svg class="i"><use href="#i-sun"/></svg></button>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar">
+    <button class="new-chat" id="new-chat"><svg class="i"><use href="#i-edit"/></svg>New chat<kbd>Ctrl N</kbd></button>
+    <button class="nav active" data-page="home" hidden>Chat</button>
+    <div class="nav-label">Chats</div>
+    <div class="chat-list" id="chat-list"></div>
+    <div class="nav-label">Tools</div>
+    <button class="nav" data-page="agents"><svg class="ico"><use href="#i-robot"/></svg>Coding agents</button>
+    <button class="nav" data-page="models"><svg class="ico"><use href="#i-layers"/></svg>Models</button>
+    <button class="nav" data-page="judge"><svg class="ico"><use href="#i-scale"/></svg>AI Judge</button>
+    <button class="nav" data-page="context"><svg class="ico"><use href="#i-relay"/></svg>Shared context</button>
+    <button class="nav" data-page="smart"><svg class="ico"><use href="#i-bolt"/></svg>Smart routing</button>
+    <button class="nav" data-page="providers"><svg class="ico"><use href="#i-key"/></svg>Providers &amp; keys</button>
+    <button class="nav" data-page="tokens"><svg class="ico"><use href="#i-gauge"/></svg>Tokens</button>
+    <button class="nav" data-page="ledger"><svg class="ico"><use href="#i-ledger"/></svg>Ledger</button>
+    <button class="nav" data-page="trust"><svg class="ico"><use href="#i-shield"/></svg>Transparency</button>
+    <div class="sidebar-foot">
+      <div class="status-row" data-goto="settings"><span class="dot"></span>Gateway<b id="sys-gw">offline</b></div>
+      <span id="mode-chip" hidden></span>
+    <button class="nav" data-page="settings"><svg class="ico"><use href="#i-sliders"/></svg>Settings</button>
+      <div class="ver" id="ver"></div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HOME -->
+    <section class="page active" id="page-home">
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="hero" id="hero">
+          <h1>The transparent, <span>100% free</span> LLM aggregator</h1>
+          <div class="hero-slot" id="hero-composer"></div>
+          <div class="suggests" id="suggests">
+            <button>Explain how this app keeps things free</button>
+            <button>Write a Python script that renames files by date</button>
+            <button>Summarise the pros and cons of SQLite</button>
+            <button>Help me plan a weekend project</button>
+          </div>
+          <div class="hero-foot">
+            <span><svg class="i"><use href="#i-check"/></svg>$0.00, always</span>
+            <span><svg class="i"><use href="#i-check"/></svg>No telemetry</span>
+            <span><svg class="i"><use href="#i-check"/></svg><a data-goto="ledger">Every request saved locally</a></span>
+          </div>
+        </div>
+        <div class="chat-col" id="chat-log" hidden></div>
+      </div>
+      <div class="dock" id="dock" hidden></div>
+    </section>
+
+    <!-- AGENTS -->
+    <section class="page" id="page-agents">
+      <h1>Coding agents</h1>
+      <p class="sub">Open an agent in any project folder.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="agent-icon"><svg class="i"><use href="#i-terminal"/></svg></div>
+          <h3>Claude Code</h3>
+          <p>Runs on your free model pool.</p>
+          <button class="primary" id="btn-claude"><svg class="i"><use href="#i-folder"/></svg>Open in a folder…</button>
+          <div class="hint" id="claude-hint"></div>
+        </div>
+        <div class="card">
+          <div class="agent-icon"><svg class="i"><use href="#i-robot"/></svg></div>
+          <h3>Freebuff</h3>
+          <p>Free, ad-supported, with its own models.</p>
+          <button class="primary" id="btn-freebuff"><svg class="i"><use href="#i-folder"/></svg>Open in a folder…</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODELS -->
+    <section class="page" id="page-models">
+      <div class="page-head">
+        <div>
+          <h1>Models</h1>
+          <p class="sub">Strongest first. Tick a few to compare.</p>
+        </div>
+        <button class="ghost" id="btn-reload-models">Refresh</button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="m-search" placeholder="Search models or providers…" spellcheck="false">
+        <label class="chip"><input type="checkbox" id="m-avail"><span>Usable now</span></label>
+        <label class="chip"><input type="checkbox" id="m-tools"><span>Tool calling</span></label>
+        <label class="chip"><input type="checkbox" id="m-vision"><span>Vision</span></label>
+        <label class="chip"><input type="checkbox" id="m-group" checked><span>Group same model</span></label>
+        <select id="m-sort">
+          <option value="power">Sort: most powerful</option>
+          <option value="speed">Sort: fastest</option>
+          <option value="ctx">Sort: longest context</option>
+        </select>
+      </div>
+      <div class="tier-legend" id="tier-legend"></div>
+      <div class="m-summary" id="m-summary"></div>
+      <div class="table-wrap">
+        <table class="mtable">
+          <thead><tr>
+            <th class="c-cmp"></th><th class="c-rank">#</th><th>Model</th><th>Tier</th>
+            <th>Power</th><th>Speed</th><th>Context</th><th>Free limit</th><th>Providers</th>
+          </tr></thead>
+          <tbody id="m-body"></tbody>
+        </table>
+      </div>
+      <div class="compare-bar" id="compare-bar">
+        <span id="compare-count"></span>
+        <button class="ghost sm" id="compare-clear">Clear</button>
+        <button class="primary sm" id="compare-open">Compare</button>
+      </div>
+      <div class="modal" id="compare-modal">
+        <div class="modal-box">
+          <div class="modal-head"><h2>Model comparison</h2><button class="ghost sm" id="compare-close">Close</button></div>
+          <div id="compare-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI JUDGE -->
+    <section class="page" id="page-judge">
+      <div class="page-head">
+        <div>
+          <h1>AI Judge</h1>
+          <p class="sub">Same task, several models, scored blind.</p>
+        </div>
+        <div class="seg" id="judge-tabs">
+          <button class="seg-btn active" data-jt="run">Run a test</button>
+          <button class="seg-btn" data-jt="board">Leaderboard</button>
+        </div>
+      </div>
+
+      <div id="jt-run">
+        <div class="judge-grid">
+          <div class="card">
+            <h3><span class="stepnum">1</span>What to test</h3>
+            <div class="task-chips" id="task-chips"></div>
+            <textarea id="custom-prompt" placeholder="Write your own prompt to test with, e.g. a real task from your project…" rows="4"></textarea>
+            <div class="muted small" id="task-info"></div>
+          </div>
+          <div class="card">
+            <h3><span class="stepnum">2</span>Contestants <span class="muted small" id="cand-count"></span></h3>
+            <div class="row" style="margin:10px 0">
+              <input type="text" id="cand-search" placeholder="Filter…" spellcheck="false">
+              <button class="ghost sm" id="cand-top">Pick strongest 4</button>
+              <button class="ghost sm" id="cand-none">None</button>
+            </div>
+            <div class="cand-list" id="cand-list"><div class="muted small">Start the gateway to load models.</div></div>
+          </div>
+        </div>
+        <div class="card judge-bar">
+          <div class="judge-pick">
+            <h3><span class="stepnum">3</span>Judge</h3>
+            <select id="judge-model"></select>
+            <span class="muted small">A model judging its own answer may favour it. The strongest available judge is usually best.</span>
+          </div>
+          <div class="judge-go">
+            <span class="muted small" id="judge-est"></span>
+            <button class="ghost danger" id="judge-cancel" hidden>Stop</button>
+            <button class="primary" id="judge-run">Run the judge</button>
+          </div>
+        </div>
+        <div id="judge-live"></div>
+      </div>
+
+      <div id="jt-board" hidden>
+        <div class="best-grid" id="best-grid"></div>
+        <div class="card">
+          <div class="logs-head"><h3>Scores by task</h3><button class="ghost sm danger" id="judge-clear">Clear history</button></div>
+          <p class="muted small">Average score out of 10 from your runs.</p>
+          <div class="table-wrap flat"><table class="mtable" id="board-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHARED CONTEXT -->
+    <section class="page" id="page-context">
+      <h1>Shared context</h1>
+      <p class="sub">Let any AI pick up where the last one stopped.</p>
+      <div class="ctx-grid">
+        <div class="ctx-side">
+          <div class="ctx-side-head"><b>Projects</b><button class="ghost sm" id="ctx-add"><svg class="i"><use href="#i-plus"/></svg>Add folder</button></div>
+          <div id="ctx-list"></div>
+        </div>
+        <div class="ctx-main" id="ctx-main"><div class="card muted">Loading…</div></div>
+      </div>
+      <div class="card">
+        <h3>Connect any AI</h3>
+                <div class="connect-grid">
+          <div class="conn">
+            <div class="conn-head"><span class="badge green">Automatic</span><b>Coding agents in a project folder</b></div>
+            <p>Agents launched from this app get the handoff in <code>AGENTS.md</code> and <code>CLAUDE.md</code>.</p>
+          </div>
+          <div class="conn">
+            <div class="conn-head"><span class="badge violet">MCP</span><b>Any MCP-capable AI</b></div>
+            <p>Read context, save notes, list activity. Works with any MCP client.</p>
+            <div class="row"><button class="primary sm" id="mcp-claude">Connect to Claude Code</button><button class="ghost sm" id="mcp-copy">Copy MCP config (JSON)</button></div>
+            <pre class="mini-code" id="mcp-json"></pre>
+          </div>
+          <div class="conn">
+            <div class="conn-head"><span class="badge cyan">Relay</span><b>Any app with a custom API URL</b></div>
+            <p>Use as the base URL in any app. Any API key works.</p>
+            <div class="alias-list">
+              <div><code>http://localhost:3002/v1</code><span>OpenAI-compatible base URL</span><button class="ghost sm" data-copy="http://localhost:3002/v1">Copy</button></div>
+              <div><code>http://localhost:3002</code><span>Anthropic-compatible base URL</span><button class="ghost sm" data-copy="http://localhost:3002">Copy</button></div>
+            </div>
+            
+          </div>
+          <div class="conn">
+            <div class="conn-head"><span class="badge">Manual</span><b>Web chats (ChatGPT, Gemini, etc.)</b></div>
+            <p>Paste the handoff as your first message.</p>
+            <button class="ghost sm" id="ctx-copy2">Copy context for a web chat</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SMART USAGE -->
+    <section class="page" id="page-smart">
+      <h1>Smart routing</h1>
+      <p class="sub">Strong models for hard work, fast ones for the rest.</p>
+
+      <div class="lanes">
+        <div class="lane l-s"><div class="lane-top"><span class="lane-ico"><svg><use href="#i-diamond"/></svg></span><h3>Hard work</h3></div>
+          <p>Coding, debugging, reasoning.</p><div class="lane-to">route → tier S / A</div><ol class="lane-list" id="lane-smart"></ol></div>
+        <div class="lane l-b"><div class="lane-top"><span class="lane-ico"><svg><use href="#i-circle"/></svg></span><h3>Everyday</h3></div>
+          <p>Questions and small edits.</p><div class="lane-to">route → balanced</div><ol class="lane-list" id="lane-bal"></ol></div>
+        <div class="lane l-f"><div class="lane-top"><span class="lane-ico"><svg><use href="#i-tri"/></svg></span><h3>Small stuff</h3></div>
+          <p>Summaries and background steps.</p><div class="lane-to">route → fastest</div><ol class="lane-list" id="lane-fast"></ol></div>
+      </div>
+
+      <div class="card" id="judge-picks-card">
+        <h3>Your judge's picks</h3>
+        <p class="muted">Winners from your AI Judge runs.</p>
+        <div id="judge-picks" class="muted small">No judge runs yet. Run a few tests to see which models win at what.</div>
+      </div>
+
+      <div class="card">
+        <h3>Routing mode</h3>
+        <p class="muted">How <code>auto</code> picks a model.</p>
+        <div class="radio-cards" id="routing-cards">
+          <label class="rcard"><input type="radio" name="routing" value="decision"><div><b>Smart auto <span class="badge green">Recommended</span></b><span>A tiny free decision model reads each request once per turn and sends it to Smartest, Fastest, Balanced or Reliable. Tool loops reuse the same decision.</span></div></label>
+          <label class="rcard"><input type="radio" name="routing" value="smartest"><div><b>Always smartest</b><span>Best quality every time. Burns top-tier quota fastest.</span></div></label>
+          <label class="rcard"><input type="radio" name="routing" value="balanced"><div><b>Balanced</b><span>Reliability first, then a mix of speed and intelligence.</span></div></label>
+          <label class="rcard"><input type="radio" name="routing" value="fastest"><div><b>Always fastest</b><span>Snappy responses, lighter models.</span></div></label>
+          <label class="rcard"><input type="radio" name="routing" value="reliable"><div><b>Most reliable</b><span>Whatever has been succeeding most lately.</span></div></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Stretching quotas</h3>
+        <p class="muted">Which key to use first.</p>
+        <div class="radio-cards three" id="key-cards">
+          <label class="rcard"><input type="radio" name="keys" value="least-remaining"><div><b>Roomiest first <span class="badge green">Recommended</span></b><span>Uses the key with the most quota left, so keys hit their limits as late as possible.</span></div></label>
+          <label class="rcard"><input type="radio" name="keys" value="round-robin"><div><b>Take turns</b><span>Strict rotation, one request each.</span></div></label>
+          <label class="rcard"><input type="radio" name="keys" value="auto"><div><b>Automatic</b><span>Learns which keys perform best.</span></div></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Claude Code tiers</h3>
+        <p class="muted">Main model and background model.</p>
+        <div class="tier-grid">
+          <label>Main model (opus/sonnet)<select id="cc-main"></select></label>
+          <label>Background model (haiku)<select id="cc-fast"></select></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Using it from other apps</h3>
+        <p class="muted">Model names for <code>localhost:3001/v1</code>.</p>
+        <div class="alias-list">
+          <div><code>auto</code><span>Follows the routing mode above (Smart auto by default)</span><button class="ghost sm" data-copy="auto">Copy</button></div>
+          <div><code>auto:smart</code><span>Always the strongest available model</span><button class="ghost sm" data-copy="auto:smart">Copy</button></div>
+          <div><code>auto:balanced</code><span>Reliable middle ground</span><button class="ghost sm" data-copy="auto:balanced">Copy</button></div>
+          <div><code>auto:fast</code><span>Fastest available model, for small jobs</span><button class="ghost sm" data-copy="auto:fast">Copy</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROVIDERS -->
+    <section class="page" id="page-providers">
+      <h1>Providers &amp; keys</h1>
+      <p class="sub">Add free keys to grow your pool.</p>
+      <div id="prov-root"><div class="card muted">Loading…</div></div>
+    </section>
+
+    <!-- TOKENS -->
+    <section class="page" id="page-tokens">
+      <div class="page-head">
+        <div>
+          <h1>Tokens</h1>
+          <p class="sub">Allowance, usage, and how to get more.</p>
+        </div>
+        <button class="ghost" id="tok-refresh">Refresh</button>
+      </div>
+      <div class="tok-hero" id="tok-hero"></div>
+      <div class="judge-grid">
+        <div class="card"><h3>Used</h3><div id="tok-usage" class="muted small">Loading…</div></div>
+        <div class="card"><h3>Allowance by provider</h3><div id="tok-pools" class="muted small">Loading…</div></div>
+      </div>
+      <details class="card more">
+        <summary>About the "10.1 billion tokens" claim</summary>
+        <div class="explain">
+          <p>That figure is the sum of every free quota in their full catalog, as if you used all of it. It's a ceiling, not what one person gets:</p>
+          <ol>
+            <li><b>It assumes you sign up at all 87 providers</b>, including ones that need Chinese real-name verification, a payment card, or Telegram or Discord verification.</li>
+            <li><b>It counts their live catalog.</b> Free installs get a monthly snapshot that is about 300 models behind; the live feed is their paid Premium tier.</li>
+            <li><b>It's not only chat.</b> The 1,313 endpoints include image, audio, video, embedding and transcription models.</li>
+            <li><b>It assumes every quota is used in full every day.</b> Unused daily allowance is lost.</li>
+          </ol>
+          <p><b>Realistic range with the easy free signups: a few hundred million to about a billion tokens a month.</b> The best models have the smallest quotas, often tens of requests a day, so for coding the real limit is good-model requests, not raw tokens. One agent coding session can use millions of tokens, because the whole conversation is resent on every turn.</p>
+        </div>
+      </details>
+      <div class="card">
+        <h3>More ways to get free tokens</h3>
+        <div class="ways" id="tok-ways"></div>
+        <p class="muted small">Limits change often; check each provider's current terms. Sources:
+          <a href="#" data-ext="https://github.com/cheahjs/free-llm-api-resources">free-llm-api-resources</a> ·
+          <a href="#" data-ext="https://github.com/mnfst/awesome-free-llm-apis">awesome-free-llm-apis</a> ·
+          <a href="#" data-ext="https://openrouter.ai/blog/tutorials/free-llm-apis-compared/">OpenRouter: free LLM APIs compared</a> ·
+          <a href="#" data-ext="https://dev.to/tariqnasser/free-llm-api-tiers-in-october-2026-whats-left-and-how-i-chain-them-227l">Free LLM API tiers, Oct 2026</a> ·
+          <a href="#" data-ext="https://daily.dev/blog/best-free-ai-coding-tools-no-credit-card-required/">Best free AI coding tools</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- PLAYGROUND -->
+    
+
+    <!-- LEDGER -->
+    <section class="page" id="page-ledger">
+      <div class="page-head">
+        <div>
+          <h1>Ledger</h1>
+          <p class="sub">Every request, stored only on this PC.</p>
+        </div>
+        <div class="row">
+          <button class="ghost" id="led-csv"><svg class="i"><use href="#i-download"/></svg>Export CSV</button>
+          <button class="ghost" id="led-refresh"><svg class="i"><use href="#i-refresh"/></svg>Refresh</button>
+        </div>
+      </div>
+      <div class="led-stats" id="led-stats"></div>
+      <div class="toolbar">
+        <input type="text" id="led-search" placeholder="Filter by provider, model or app…" spellcheck="false">
+        <select id="led-range"><option value="24h">Last 24 hours</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option><option value="all">All time</option></select>
+        <select id="led-status"><option value="">All results</option><option value="success">Succeeded</option><option value="error">Failed</option></select>
+        <label class="chip"><input type="checkbox" id="led-live" checked><span>Live</span></label>
+      </div>
+      <div class="table-wrap"><table class="mtable" id="led-table"></table></div>
+    </section>
+
+    <!-- TRANSPARENCY -->
+    <section class="page" id="page-trust">
+      <h1>Transparency</h1>
+      <p class="sub">Our promises, checked live.</p>
+      <div class="promise-grid" id="trust-promise"></div>
+      <div class="card">
+        <div class="logs-head"><h3>Free-only check</h3><span class="muted small" id="guard-sum"></span></div>
+        <div id="guard"></div>
+      </div>
+      <div class="card">
+        <h3>What leaves your PC</h3>
+        <p class="muted">Nothing else is ever contacted.</p>
+        <div class="table-wrap flat"><table class="mtable flow" id="trust-flow"></table></div>
+      </div>
+      <div class="card">
+        <h3>Provider data practices</h3>
+        <p class="muted">Some free tiers log or train on prompts.</p>
+        <div id="trust-providers"></div>
+      </div>
+      <div class="judge-grid">
+        <div class="card">
+          <h3>Your data</h3>
+          <p class="muted">Stored on this PC only.</p>
+          <div id="trust-paths" class="paths"></div>
+          <div class="row" style="margin-top:12px">
+            <button class="ghost" id="trust-export"><svg class="i"><use href="#i-download"/></svg>Export everything (JSON)</button>
+            <button class="ghost danger" id="trust-wipe"><svg class="i"><use href="#i-trash"/></svg>Delete local history</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Open source &amp; licenses</h3>
+          <div id="trust-licenses" class="licenses"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <h1>Settings</h1>
+      <div class="card gateway">
+        <div>
+          <div class="gw-status"><span class="big-dot"></span><div><div class="gw-title">Gateway</div><div class="gw-meta" id="gw-meta">Stopped</div></div></div>
+          <div class="endpoint"><code>http://localhost:3001/v1</code><button class="ghost sm" data-copy="http://localhost:3001/v1">Copy</button></div>
+        </div>
+        <div class="gw-actions">
+          <button class="primary" id="btn-start">Start</button>
+          <button class="ghost" id="btn-restart">Restart</button>
+          <button class="ghost danger" id="btn-stop">Stop</button>
+        </div>
+        <div class="gw-stats" id="gw-stats"></div>
+      </div>
+      <div class="card">
+        <h3>Appearance</h3>
+        <div class="theme-pick" id="theme-pick">
+          <label><input type="radio" name="theme" value="dark"><span class="tp tp-dark"><i></i></span><b>Dark marble</b></label>
+          <label><input type="radio" name="theme" value="light"><span class="tp tp-light"><i></i></span><b>Light marble</b></label>
+          <label><input type="radio" name="theme" value="system"><span class="tp tp-system"><i></i></span><b>Match Windows</b></label>
+          <label><input type="radio" name="theme" value="hacker"><span class="tp tp-hacker"><i></i></span><b>Hacker</b></label>
+        </div>
+        <label class="toggle" style="margin-top:14px"><input type="checkbox" id="set-motion"><span></span>Animate background</label>
+      </div>
+      <div class="card">
+        <h3>Connect your own tools</h3>
+        <p class="muted">Copy-ready settings for other apps.</p>
+        <div class="snips" id="snips"></div>
+      </div>
+      <div class="card">
+        <h3>Unified API key</h3>
+        <p class="muted">Detected automatically.</p>
+        <div class="row">
+          <input type="password" id="key-input" placeholder="freellmapi-…" spellcheck="false" autocomplete="off">
+          <button class="primary" id="key-save">Save</button>
+          <button class="ghost" id="key-copy">Copy saved key</button>
+          <button class="ghost danger" id="key-clear">Remove</button>
+        </div>
+        <div class="hint" id="key-state"></div>
+      </div>
+      <div class="card">
+        <h3>Behavior</h3>
+        <label class="toggle"><input type="checkbox" id="set-auto"><span></span>Start the gateway when the app opens</label>
+        <label class="toggle"><input type="checkbox" id="set-tray"><span></span>Closing the window keeps it running in the tray</label>
+        <label class="toggle"><input type="checkbox" id="set-login"><span></span>Open at Windows sign-in (minimized to tray)</label>
+      </div>
+      <div class="card">
+        <h3>Advanced</h3>
+        
+        <button class="ghost" id="btn-console">Open advanced console <svg class="i"><use href="#i-ext"/></svg></button>
+      </div>
+      <details class="card more">
+        <summary>Gateway log</summary>
+        <div class="row" style="justify-content:flex-end;margin:10px 0"><button class="ghost sm" id="btn-clear">Clear</button><button class="ghost sm" id="open-folder">Open data folder</button></div>
+        <pre id="log"></pre>
+      </details>
+      <div class="card">
+        <h3>About</h3>
+        <p class="muted">Free LLM Stack is a transparent, 100% free LLM aggregator. It wraps <a href="#" data-ext="https://github.com/tashfeenahmed/freellmapi">FreeLLMAPI</a> (MIT) and <a href="#" data-ext="https://github.com/CodebuffAI/freebuff">Freebuff</a> (MIT). Free tiers have daily and per-minute caps. They aren't unlimited, and many use your prompts for training, so keep private work off them.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="palette" id="palette" hidden>
+  <div class="palette-box">
+    <div class="palette-input"><svg class="i"><use href="#i-search"/></svg><input type="text" id="pal-input" placeholder="Type a command or page…" spellcheck="false" autocomplete="off"><kbd>Esc</kbd></div>
+    <div class="palette-list" id="pal-list"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="providers.js"></script>
+<script src="provider-urls.js"></script>
+<script src="extra-sources.js"></script>
+<script src="models.js"></script>
+<script src="app.js"></script>
+<script src="judge-ui.js"></script>
+<script src="keys-ui.js"></script>
+<script src="tokens-ui.js"></script>
+<script src="app-context.js"></script>
+<script src="chat-ui.js"></script>
+<script src="context-ui.js"></script>
+<script src="trust-ui.js"></script>
+<script src="qol.js"></script>
+</body>
+</html>

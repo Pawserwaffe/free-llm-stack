@@ -1,0 +1,19 @@
+# dependencies and build output
+node_modules/
+dist/
+build/stage/
+
+# the gateway engine is a separate repo, cloned here when building (see README)
+freellmapi/
+
+# old terminal scripts, superseded by the app
+claude-free.ps1
+start-gateway.ps1
+freellmapi.config.json
+PROVIDERS.md
+
+# local secrets and data, never commit
+.env
+*.db
+*.db-*
+.encryption-key

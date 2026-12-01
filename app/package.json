@@ -1,0 +1,89 @@
+{
+  "name": "free-llm-stack",
+  "productName": "Free LLM Stack",
+  "version": "1.12.0",
+  "description": "The transparent, 100% free LLM aggregator: pools free tiers into one local endpoint and shows you every request.",
+  "author": "Free LLM Stack",
+  "license": "MIT",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "stage": "powershell -NoProfile -ExecutionPolicy Bypass -File ../build/stage.ps1",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.freellmstack.app",
+    "productName": "Free LLM Stack",
+    "copyright": "Copyright (c) 2026 The Free LLM Stack authors. MIT licensed.",
+    "directories": {
+      "output": "../dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "judge.js",
+      "context.js",
+      "ui/**",
+      "assets/**",
+      "tools/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "tools/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../build/stage",
+        "to": ".",
+        "filter": [
+          "gateway/**",
+          "node/**",
+          "freebuff/**"
+        ]
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "executableName": "FreeLLMStack"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Free LLM Stack",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "uninstallDisplayName": "Free LLM Stack",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "FreeLLMStack-Setup-${version}.exe",
+      "license": "../build/license.txt"
+    },
+    "electronDist": "node_modules/electron/dist"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
