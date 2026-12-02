@@ -508,7 +508,7 @@
         <div class="hint" id="key-state"></div>
       </div>
       <div class="card">
-        <h3>Behavior</h3>
+        <h3>Behavior <button class="ghost sm" id="btn-setup-again" style="float:right">Show welcome setup</button></h3>
         <label class="toggle"><input type="checkbox" id="set-auto"><span></span>Start the gateway when the app opens</label>
         <label class="toggle"><input type="checkbox" id="set-tray"><span></span>Closing the window keeps it running in the tray</label>
         <label class="toggle"><input type="checkbox" id="set-login"><span></span>Open at Windows sign-in (minimized to tray)</label>
@@ -533,6 +533,48 @@
   </main>
 </div>
 
+<div class="modal" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+  <div class="modal-box setup-box">
+    <h2 id="setup-title">Welcome to Free LLM Stack</h2>
+    <p class="muted">A few quick choices. You can change any of them later in Settings.</p>
+
+    <div class="setup-sec">
+      <h3>Look</h3>
+      <div class="theme-pick" id="setup-theme">
+        <label><input type="radio" name="su-theme" value="light"><span class="tp tp-light"><i></i></span><b>Light marble</b></label>
+        <label><input type="radio" name="su-theme" value="dark"><span class="tp tp-dark"><i></i></span><b>Dark marble</b></label>
+        <label><input type="radio" name="su-theme" value="system"><span class="tp tp-system"><i></i></span><b>Match Windows</b></label>
+        <label><input type="radio" name="su-theme" value="hacker"><span class="tp tp-hacker"><i></i></span><b>Hacker</b></label>
+      </div>
+      <label class="toggle"><input type="checkbox" id="su-motion"><span></span>Animate background</label>
+    </div>
+
+    <div class="setup-cols">
+    <div class="setup-sec">
+      <h3>Startup</h3>
+      <label class="toggle"><input type="checkbox" id="su-auto"><span></span>Start the gateway when the app opens</label>
+      <label class="toggle"><input type="checkbox" id="su-login"><span></span>Open at Windows sign-in</label>
+      <label class="toggle"><input type="checkbox" id="su-tray"><span></span>Keep running in the tray when closed</label>
+    </div>
+
+    <div class="setup-sec">
+      <h3>Save tokens</h3>
+      <p class="muted small">Answer reuse, whitespace trimming and smart app facts are already on.</p>
+      <label class="toggle"><input type="checkbox" id="su-concise"><span></span>Short answers</label>
+      <label class="toggle" title="Sends repeated code once and asks for only the changed parts back"><input type="checkbox" id="su-reuseCode"><span></span>Reuse code</label>
+      <label class="toggle" title="Replaces older messages in long chats with a short summary"><input type="checkbox" id="su-compact"><span></span>Compact long chats</label>
+    </div>
+    </div>
+
+    <div class="setup-sec">
+      <h3>Optional</h3>
+      <label class="toggle"><input type="checkbox" id="su-freebuff"><span></span>Freebuff coding agent</label>
+      <p class="toggle-sub muted small">Free, with ads shown by Freebuff in its own app. We only launch it and earn nothing from them. Off unless you turn it on.</p>
+    </div>
+
+    <div class="setup-foot"><button class="primary" id="setup-done">Start chatting</button></div>
+  </div>
+</div>
 <div class="palette" id="palette" hidden>
   <div class="palette-box">
     <div class="palette-input"><svg class="i"><use href="#i-search"/></svg><input type="text" id="pal-input" placeholder="Type a command or page…" spellcheck="false" autocomplete="off"><kbd>Esc</kbd></div>
@@ -554,5 +596,6 @@
 <script src="context-ui.js"></script>
 <script src="trust-ui.js"></script>
 <script src="qol.js"></script>
+<script src="setup-ui.js"></script>
 </body>
 </html>

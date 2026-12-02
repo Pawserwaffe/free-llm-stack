@@ -50,6 +50,7 @@ const defaults = {
   claudeMain: 'auto:smart',
   claudeFast: 'auto:fast',
   freebuff: false,              // Freebuff is opt-in: nothing of it runs until the user turns it on
+  setupDone: false,             // the first-run settings panel has been shown
 };
 function loadSettings() {
   try { return { ...defaults, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; }
@@ -441,8 +442,10 @@ ipcMain.handle('settings:get', async () => ({
   claudeFast: settings.claudeFast,
   theme: settings.theme || 'dark',
   freebuff: !!settings.freebuff,
+  setupDone: !!settings.setupDone,
   version: app.getVersion(),
 }));
+ipcMain.handle('setup:done', () => { settings.setupDone = true; saveSettings(settings); return true; });
 ipcMain.handle('settings:set', (_e, patch) => {
   for (const k of ['autoStartGateway', 'closeToTray']) if (k in patch) settings[k] = !!patch[k];
   for (const k of ['claudeMain', 'claudeFast']) if (typeof patch[k] === 'string' && patch[k].trim()) settings[k] = patch[k].trim();
