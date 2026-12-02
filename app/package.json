@@ -1,7 +1,7 @@
 {
   "name": "free-llm-stack",
   "productName": "Free LLM Stack",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "description": "The transparent, 100% free LLM aggregator: pools free tiers into one local endpoint and shows you every request.",
   "author": "Free LLM Stack",
   "license": "MIT",
@@ -25,6 +25,7 @@
       "preload.js",
       "judge.js",
       "context.js",
+      "saver.js",
       "ui/**",
       "assets/**",
       "tools/**",
