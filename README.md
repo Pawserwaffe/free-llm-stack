@@ -60,7 +60,7 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 
 ## Install
 
-1. Download `FreeLLMStack-Setup-1.13.1.exe` from the [latest release](https://github.com/Pawserwaffe/free-llm-stack/releases/latest). You can check it against `SHA256SUMS.txt` on the same page.
+1. Download `FreeLLMStack-Setup-1.14.0.exe` from the [latest release](https://github.com/Pawserwaffe/free-llm-stack/releases/latest). You can check it against `SHA256SUMS.txt` on the same page.
 2. Run it. The installer is unsigned, so SmartScreen warns on first run: choose **More info → Run anyway**.
 3. Add a few free provider keys under **Providers & keys**, then start chatting.
 
