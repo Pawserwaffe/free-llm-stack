@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('stack', {
   listModels: () => invoke('models:list'),
   authStatus: () => invoke('auth:status'),
   launchFreebuff: () => invoke('launch:freebuff'),
+  setFreebuff: on => invoke('freebuff:set', on),
   launchClaude: () => invoke('launch:claude'),
   api: (method, path, body) => invoke('api', { method, path, body }),
   budgetPotential: () => invoke('budget:potential'),

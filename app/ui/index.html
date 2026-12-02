@@ -112,11 +112,12 @@
           <button class="primary" id="btn-claude"><svg class="i"><use href="#i-folder"/></svg>Open in a folder…</button>
           <div class="hint" id="claude-hint"></div>
         </div>
-        <div class="card">
+        <div class="card" id="fb-card">
           <div class="agent-icon"><svg class="i"><use href="#i-robot"/></svg></div>
-          <h3>Freebuff</h3>
-          <p>Free, ad-supported, with its own models.</p>
+          <h3>Freebuff <span class="badge" id="fb-badge">Optional</span></h3>
+          <p>A separate free coding agent with its own models. Freebuff pays for them with ads in its own app; we only launch it and earn nothing from them.</p>
           <button class="primary" id="btn-freebuff"><svg class="i"><use href="#i-folder"/></svg>Open in a folder…</button>
+          <div class="hint" id="fb-hint" style="color: var(--text-2)"></div>
         </div>
       </div>
     </section>
@@ -511,6 +512,8 @@
         <label class="toggle"><input type="checkbox" id="set-auto"><span></span>Start the gateway when the app opens</label>
         <label class="toggle"><input type="checkbox" id="set-tray"><span></span>Closing the window keeps it running in the tray</label>
         <label class="toggle"><input type="checkbox" id="set-login"><span></span>Open at Windows sign-in (minimized to tray)</label>
+        <label class="toggle"><input type="checkbox" id="set-freebuff"><span></span>Freebuff (optional)</label>
+        <p class="toggle-sub muted small">Off by default. Freebuff is free; its ads are Freebuff's own and Free LLM Stack earns nothing from them. When off, nothing of Freebuff runs or downloads.</p>
       </div>
       <div class="card">
         <h3>Advanced</h3>
@@ -524,7 +527,7 @@
       </details>
       <div class="card">
         <h3>About</h3>
-        <p class="muted">Free LLM Stack is a transparent, 100% free LLM aggregator. It wraps <a href="#" data-ext="https://github.com/tashfeenahmed/freellmapi">FreeLLMAPI</a> (MIT) and <a href="#" data-ext="https://github.com/CodebuffAI/freebuff">Freebuff</a> (MIT). Free tiers have daily and per-minute caps. They aren't unlimited, and many use your prompts for training, so keep private work off them.</p>
+        <p class="muted">Free LLM Stack is a transparent, 100% free LLM aggregator. It wraps <a href="#" data-ext="https://github.com/tashfeenahmed/freellmapi">FreeLLMAPI</a> (MIT), and can launch <a href="#" data-ext="https://github.com/CodebuffAI/freebuff">Freebuff</a> (MIT, optional and off by default; its ads are Freebuff's own and we earn nothing from them). Free tiers have daily and per-minute caps. They aren't unlimited, and many use your prompts for training, so keep private work off them.</p>
       </div>
     </section>
   </main>

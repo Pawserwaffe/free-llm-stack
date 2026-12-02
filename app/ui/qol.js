@@ -33,7 +33,7 @@
     { t: 'Start gateway', k: 'Gateway', run: () => S.start() },
     { t: 'Restart gateway', k: 'Gateway', run: () => S.restart() },
     { t: 'Stop gateway', k: 'Gateway', run: () => S.stop() },
-    { t: 'Open Freebuff in a folder…', k: 'Agent', run: () => $('#btn-freebuff').click() },
+    { t: window.stackFreebuff?.on() ? 'Open Freebuff in a folder…' : 'Turn on Freebuff (optional)…', k: 'Agent', run: () => $('#btn-freebuff').click() },
     { t: 'Open Claude Code (free pool) in a folder…', k: 'Agent', run: () => $('#btn-claude').click() },
     { t: 'New chat', k: 'Chat', run: () => window.stackChat?.newChat() },
     { t: 'Check all provider keys', k: 'Keys', run: async () => { page('providers'); setTimeout(() => $('#prov-checkall')?.click(), 600); } },

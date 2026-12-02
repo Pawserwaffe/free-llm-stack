@@ -49,6 +49,7 @@ const defaults = {
   keyStrategy: 'least-remaining',
   claudeMain: 'auto:smart',
   claudeFast: 'auto:fast',
+  freebuff: false,              // Freebuff is opt-in: nothing of it runs until the user turns it on
 };
 function loadSettings() {
   try { return { ...defaults, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; }
@@ -439,6 +440,7 @@ ipcMain.handle('settings:get', async () => ({
   claudeMain: settings.claudeMain,
   claudeFast: settings.claudeFast,
   theme: settings.theme || 'dark',
+  freebuff: !!settings.freebuff,
   version: app.getVersion(),
 }));
 ipcMain.handle('settings:set', (_e, patch) => {
@@ -464,7 +466,30 @@ ipcMain.handle('key:set', (_e, key) => {
   return !!k;
 });
 ipcMain.handle('key:copy', async () => { const k = await getUnifiedKey(); if (k) clipboard.writeText(k); return !!k; });
+// Freebuff is a separate, ad-supported service. It stays off until the user
+// has read what it is and turned it on.
+const FREEBUFF_URL = 'https://github.com/CodebuffAI/freebuff';
+ipcMain.handle('freebuff:set', async (_e, on) => {
+  if (!on) { settings.freebuff = false; saveSettings(settings); return false; }
+  for (;;) {
+    const r = await dialog.showMessageBox(win, {
+      type: 'info', title: 'Turn on Freebuff?',
+      message: 'Freebuff is free, and it stays free here.',
+      detail: [
+        'Freebuff is a separate coding agent made by Codebuff. Its hosted models (such as DeepSeek, MiniMax and MiMo) are paid for by ads that Freebuff shows inside its own app.',
+        'Free LLM Stack only opens the official Freebuff client for you. It is a launcher and nothing more: we don\'t show, change or sell those ads, and we earn nothing from them. Free LLM Stack has no ads of its own and makes no money at all.',
+        'While you use Freebuff, your prompts and code go to Freebuff\'s service under its own terms and privacy policy, not ours. The first launch downloads the Freebuff client from Freebuff.',
+        'You can turn it off again at any time in Settings.',
+      ].join('\n\n'),
+      buttons: ['Turn on Freebuff', 'Not now', 'About Freebuff…'], defaultId: 1, cancelId: 1, noLink: true,
+    });
+    if (r.response === 2) { shell.openExternal(FREEBUFF_URL); continue; }
+    settings.freebuff = r.response === 0; saveSettings(settings);
+    return settings.freebuff;
+  }
+});
 ipcMain.handle('launch:freebuff', async () => {
+  if (!settings.freebuff) return { ok: false, reason: 'off' };
   let cmd;
   if (FREEBUFF) cmd = `& ${psq(NODE)} ${psq(FREEBUFF)}`;
   else if (await which('freebuff')) cmd = 'freebuff';
@@ -534,7 +559,7 @@ ipcMain.handle('theme:set', (_e, { mode, effective }) => {
 const LICENSES = [
   { name: 'Free LLM Stack', license: 'MIT', note: 'This app' },
   { name: 'FreeLLMAPI', license: 'MIT', note: 'Gateway engine', url: 'https://github.com/tashfeenahmed/freellmapi' },
-  { name: 'Freebuff / Codebuff', license: 'MIT', note: 'Bundled coding agent', url: 'https://github.com/CodebuffAI/freebuff' },
+  { name: 'Freebuff / Codebuff', license: 'MIT', note: 'Optional coding agent launcher, off by default', url: 'https://github.com/CodebuffAI/freebuff' },
   { name: 'Electron', license: 'MIT', note: 'App shell', url: 'https://github.com/electron/electron' },
   { name: 'Node.js', license: 'MIT', note: 'Runtime for the gateway', url: 'https://github.com/nodejs/node' },
   { name: 'Geist & Geist Mono', license: 'SIL OFL 1.1', note: 'Fonts by Vercel', url: 'https://github.com/vercel/geist-font' },

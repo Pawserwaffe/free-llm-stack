@@ -66,7 +66,7 @@ const EXT_ICON = ' <svg class="i"><use href="#i-ext"/></svg>';
     const weakPc = !hw.discreteGpu;
     const ways = [
       { t: 'Connect more providers', tag: 'Free', d: `You've connected ${connected} of the ${curatedCount} providers on the checklist. Finishing it adds roughly ${fmt(Math.max(0, possible - have))} documented tokens a month, plus the request-limited ones.`, btn: ['Open Providers & keys', () => document.querySelector('[data-page=providers]').click()] },
-      { t: 'Freebuff', tag: 'Free, ad-supported', d: 'A separate free pool with its own hosted models (DeepSeek, MiMo, MiniMax). It doesn\'t use your gateway quota at all, so it\'s pure extra capacity.', btn: ['Open Freebuff', () => document.querySelector('#btn-freebuff').click()] },
+      { t: 'Freebuff (optional)', tag: 'Free, ad-supported by Freebuff', d: `A separate free coding agent with its own hosted models (DeepSeek, MiMo, MiniMax). It doesn't use your gateway quota, so it's extra capacity. The ads are Freebuff's own: Free LLM Stack only launches it and earns nothing from them. ${window.stackFreebuff?.on() ? 'It is on.' : 'It is off until you turn it on.'}`, btn: window.stackFreebuff?.on() ? ['Open Freebuff', () => document.querySelector('#btn-freebuff').click()] : ['Turn on Freebuff…', () => window.stackFreebuff?.set(true)] },
       { t: 'Local models (Ollama)', tag: 'Unlimited', d: `Runs models on your own PC: no quota, nothing leaves your machine. ${weakPc ? `Your PC (${esc(hw.gpu)}, ${hw.ramGb} GB RAM) has no dedicated graphics card, so only small models (about 1–4B) will run, slowly on the CPU. They're fine for the "small stuff" lane, not for real coding.` : `Your PC has ${esc(hw.gpu)}, so mid-size coding models may run well.`} ${ollama.running ? `Ollama is running with ${ollama.models.length} model${ollama.models.length === 1 ? '' : 's'}.` : ollama.installed ? 'Ollama is installed but not running.' : ''}`,
         btn: ollama.running && ollama.models.length ? ['Connect Ollama to the gateway', connectOllama] : ['Get Ollama ' + EXT_ICON, () => S.openExternal('https://ollama.com/download')] },
       { t: 'OpenRouter one-time top-up', tag: 'Not free · optional', d: 'The only paid option we mention, labelled so you know. Everything else here is free. OpenRouter\'s free models allow 50 requests a day; buying $10 of credit once (which you don\'t have to spend) raises that to 1,000 a day. Free LLM Stack doesn\'t need it and gets nothing from it.', btn: ['OpenRouter credits ' + EXT_ICON, () => S.openExternal('https://openrouter.ai/settings/credits')] },
@@ -92,6 +92,7 @@ const EXT_ICON = ' <svg class="i"><use href="#i-ext"/></svg>';
     else toast(r.error, 'bad');
   }
 
+  window.stackTokens = { load };
   $('#tok-refresh').onclick = load;
   document.querySelector('[data-page=tokens]').addEventListener('click', load);
 })();

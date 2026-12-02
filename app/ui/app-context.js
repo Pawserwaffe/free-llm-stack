@@ -12,7 +12,8 @@ ABOUT THE APP
 - You, the model answering, are one of those free models, picked by the app's router.${usable ? `\n- Right now the user has ${usable} usable models from ${providers} connected providers.` : ''}
 
 HOW IT STAYS FREE
-- The app itself costs nothing: no paid plan, account, checkout, ads or telemetry.
+- The app itself costs nothing: no paid plan, account, checkout, ads or telemetry. It makes no money at all.
+- Freebuff is optional and off by default (Settings or Coding agents to turn it on). It is a separate free coding agent whose models are paid for by ads inside Freebuff's own app. Free LLM Stack only launches the official Freebuff client and earns nothing from those ads, so using it is still free. Prompts sent in Freebuff go to Freebuff's service under its own terms.
 - It only uses providers' free tiers: recurring free quotas (e.g. Google AI Studio, Groq, NVIDIA NIM, OpenRouter's :free models, Mistral, Cerebras, Cloudflare Workers AI, GitHub Models) and a few no-key services (Kilo, OVH, AI Horde). Paid-only models are never added.
 - When one provider's free quota runs out or rate-limits, the router fails over to another free provider, so the user keeps getting answers at $0.
 - "Smart routing" sends hard tasks to the strongest models and small tasks to fast light ones, so the scarce top-tier quota lasts longer. "Roomiest first" picks the key with the most quota left.
@@ -22,7 +23,7 @@ HOW IT STAYS FREE
 - Privacy: some free tiers log or train on prompts, so avoid sending private data. Keys are stored encrypted on this PC.
 
 WHERE THINGS ARE (sidebar)
-- Chat (home), Coding agents (launch Claude Code on the free pool, or Freebuff), Models (ranked, compare), AI Judge (blind-score models on tasks), Shared context (handoff between AIs), Smart routing, Providers & keys (add keys, paste many at once, extra and custom sources), Tokens (allowance and usage), Ledger, Transparency, Settings (themes, gateway, connection snippets). Ctrl+K opens search.
+- Chat (home), Coding agents (launch Claude Code on the free pool, or optional Freebuff), Models (ranked, compare), AI Judge (blind-score models on tasks), Shared context (handoff between AIs), Smart routing, Providers & keys (add keys, paste many at once, extra and custom sources), Tokens (allowance and usage), Ledger, Transparency, Settings (themes, gateway, connection snippets). Ctrl+K opens search.
 - To get more free capacity: Providers & keys → "Get key" for each provider, then paste the key.
 - Token saving (Tokens page → Save tokens): on by default it reuses identical answers for 24h, trims whitespace and only sends this app note when relevant; optional: reuse code (send repeated code once, ask for changed parts only), compact long conversations into a summary, short answers, and a reply length cap. These apply to Chat and the relay.
 

@@ -129,6 +129,7 @@
     // Promises
     const promises = [
       { t: '100% free', d: 'No paid plan, no paid routes, no checkout. The only optional spend we ever mention (OpenRouter\'s top-up) is labelled as not free.', ok: true },
+      { t: 'No ads, no profit', d: 'Free LLM Stack shows no ads and earns nothing. Optional Freebuff is ad-supported by Freebuff itself; we only launch it and get nothing from its ads.', ok: true },
       { t: 'No telemetry', d: 'The app sends no analytics, usage pings or crash reports. There is no account and nothing to sign in to.', ok: true },
       { t: 'Every request saved locally', d: `${total} request${total === 1 ? '' : 's'} saved on this PC so far, all visible in the Ledger and exportable as CSV.`, ok: true, go: 'ledger' },
       { t: 'Keys stay on this PC', d: 'Provider keys are stored encrypted (AES-256-GCM) in the local gateway database. The gateway and relay listen only on this PC.', ok: true },
@@ -145,7 +146,7 @@
       { dest: 'Provider status checks', when: 'Key checks about every 5 minutes; quota, cooldown and model-list checks less often', what: 'Validation, quota or model-list calls to your own providers using your key. Never your prompts.', ctl: 'Disable or remove the key' },
       { dest: 'GitHub (engine release check)', when: 'Off by default', what: 'Only asks GitHub for the latest engine version, and only if you turn it on in the advanced console', ctl: 'Off' },
       { dest: 'Handoff briefings (through your gateway)', when: 'When a handoff is written for a project', what: 'That project\'s recent AI activity, sent to a free model', ctl: 'Per-project switches on Shared context' },
-      { dest: 'Freebuff (separate coding agent)', when: 'Only while you use it', what: 'Your prompts and code go to Freebuff\'s own service. It is ad-supported and sends anonymous error reports (PostHog).', ctl: 'Don\'t launch it' },
+      { dest: 'Freebuff (optional coding agent)', when: window.stackFreebuff?.on() ? 'Only while you use it' : 'Never: Freebuff is off', what: 'Your prompts and code go to Freebuff\'s own service under its terms. Freebuff shows ads in its own app to pay for its free models; Free LLM Stack earns nothing from them. It sends anonymous error reports (PostHog). The first launch downloads its client.', ctl: window.stackFreebuff?.on() ? 'Turn it off in Settings' : 'Off (turn on in Settings)' },
       { dest: 'Your browser', when: 'When you click a "Get key" or other external link', what: 'Opens the page in your browser; the app sends nothing itself', ctl: 'Just don\'t click' },
     ];
     $('#trust-flow').innerHTML = `<thead><tr><th>Destination</th><th>When</th><th>What is sent</th><th>Control</th></tr></thead><tbody>${flow.map(f => `<tr class="${f.hot ? 'hot' : ''}"><td><b>${esc(f.dest)}</b></td><td>${esc(f.when)}</td><td>${esc(f.what)}</td><td class="small">${f.ctl.startsWith('<') ? f.ctl : esc(f.ctl)}</td></tr>`).join('')}

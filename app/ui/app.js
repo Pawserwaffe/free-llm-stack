@@ -101,8 +101,28 @@ S.onLog(addLog);
 $('#btn-clear').onclick = () => (logEl.innerHTML = '');
 
 // ---------- agents ----------
+function renderFreebuff() {
+  const on = !!settings?.freebuff;
+  $('#btn-freebuff').innerHTML = on ? '<svg class="i"><use href="#i-folder"/></svg>Open in a folder…' : 'Turn on Freebuff…';
+  $('#btn-freebuff').className = on ? 'primary' : 'ghost';
+  $('#fb-badge').textContent = on ? 'On' : 'Off · optional';
+  $('#fb-badge').className = `badge${on ? ' green' : ''}`;
+  $('#fb-hint').textContent = on ? 'Turn it off any time in Settings.' : 'Off until you turn it on. Nothing of Freebuff runs or downloads while it is off.';
+  $('#set-freebuff').checked = on;
+}
+async function setFreebuff(on) {
+  settings.freebuff = await S.setFreebuff(on);
+  renderFreebuff();
+  if (on && settings.freebuff) toast('Freebuff is on', 'good');
+  window.stackTokens?.load?.();
+  return settings.freebuff;
+}
+window.stackFreebuff = { set: setFreebuff, on: () => !!settings?.freebuff };
+$('#set-freebuff').onchange = e => setFreebuff(e.target.checked);
 $('#btn-freebuff').onclick = async () => {
+  if (!settings?.freebuff) { await setFreebuff(true); return; }
   const r = await S.launchFreebuff();
+  if (r.reason === 'off') { settings.freebuff = false; renderFreebuff(); return; }
   if (r.ok) { toast(`Freebuff opened in ${r.folder}`, 'good'); localStorage.setItem('launched', '1'); }
   else if (r.reason) toast(r.reason, 'bad');
 };
@@ -140,6 +160,7 @@ async function loadSettings() {
   $('#set-auto').checked = settings.autoStartGateway;
   $('#set-tray').checked = settings.closeToTray;
   $('#set-login').checked = settings.openAtLogin;
+  renderFreebuff();
   $('#key-state').textContent = settings.manualKey ? 'Using your pasted key.' : hasKey ? 'Using the key detected from the gateway.' : 'The key is read automatically once the gateway is running.';
   $('#ver').textContent = `v${settings.version}`;
   renderMode();

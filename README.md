@@ -33,7 +33,7 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 | **⚖️ AI Judge** | Runs the same task through several models, has a judge model score them blind, and builds a per-task leaderboard. |
 | **🔁 Shared context** | Switch AIs mid-project. The next one picks up where the last left off, via a handoff file, a relay, MCP or the clipboard. |
 | **🔑 Dozens of sources** | Built-in providers, extra free sources and your own custom endpoints (Ollama, LM Studio, any OpenAI-compatible API). |
-| **⌨️ Coding agents** | Launch Claude Code on the free pool, or Freebuff, in any folder. |
+| **⌨️ Coding agents** | Launch Claude Code on the free pool in any folder, or optionally Freebuff (off by default). |
 | **♻️ Token saver** | Reuses identical answers, trims whitespace and only sends app facts when needed, automatically. Optional: send repeated code once, compact long chats into a summary, short answers, reply length cap. |
 | **🧾 Every request saved locally** | Provider, model, tokens, speed and cost ($0.00) for each call, with CSV export. |
 
@@ -64,7 +64,7 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 2. Run it. The installer is unsigned, so SmartScreen warns on first run: choose **More info → Run anyway**.
 3. Add a few free provider keys under **Providers & keys**, then start chatting.
 
-It's self-contained: it bundles its own Node runtime, the gateway engine and the Freebuff launcher. Claude Code is the only thing it uses from your PC. Your data lives in `%APPDATA%\Free LLM Stack`.
+It's self-contained: it bundles its own Node runtime, the gateway engine and the optional Freebuff launcher. Claude Code is the only thing it uses from your PC. Your data lives in `%APPDATA%\Free LLM Stack`.
 
 ## The promise, and how you can check it
 
@@ -73,6 +73,7 @@ It's self-contained: it bundles its own Node runtime, the gateway engine and the
 | 100% free: no paid plan, no paid routes, no checkout | Transparency → Free-only check (runs live against your keys and ledger) |
 | Every request saved locally | Ledger: provider, model, app, tokens, speed, result and cost ($0.00) for each call; CSV export |
 | Everything that leaves your PC is listed | Transparency → What leaves your PC: every outside destination, what is sent, and how to turn it off |
+| No ads, no profit | Free LLM Stack shows no ads and earns nothing |
 | No telemetry | The app has no analytics, tracking or account |
 | Keys stay local | Stored encrypted (AES-256-GCM) in the local gateway database; the gateway and relay listen on this PC only |
 | Open source | Transparency → licenses for every component |
@@ -82,6 +83,7 @@ It's self-contained: it bundles its own Node runtime, the gateway engine and the
 </p>
 
 **Honest limits:**
+- **Freebuff is optional and off by default.** It is a separate free coding agent whose models are paid for by ads inside Freebuff's own app. Free LLM Stack only launches the official client and earns nothing from those ads, so it stays free to you. While you use it, your prompts go to Freebuff under its own terms.
 - "Free" depends on your provider accounts. If you add a payment method to a provider that also sells paid usage (Google, Mistral, Groq, Cloudflare and others), that provider could bill usage beyond its free quota. Keep those accounts card-free; the Free-only check names the providers this applies to.
 - Free tiers are paid for somehow. Some providers log prompts or train on them. The Transparency page shows what is documented and marks the rest "not verified".
 
@@ -90,7 +92,7 @@ It's self-contained: it bundles its own Node runtime, the gateway engine and the
 | Page | What it does |
 |---|---|
 | Chat (home) | ChatGPT-style chat with any free model: saved history, markdown, copy and regenerate |
-| Coding agents | Launch Claude Code (free pool) or Freebuff in any folder |
+| Coding agents | Launch Claude Code (free pool) in any folder, or optional Freebuff |
 | Shared context | Per-project memory shared by every AI: activity log, handoff briefing, four ways to connect any AI |
 | Models | Every free model ranked from most to least powerful, with side-by-side comparison |
 | AI Judge | Same task through several models, blind-scored by a judge model; per-task leaderboard |
