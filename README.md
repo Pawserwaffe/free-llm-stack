@@ -17,7 +17,7 @@
   &nbsp;·&nbsp; <a href="#build-it-yourself">Build from source</a>
 </p>
 
-A Windows desktop app that pools the free tiers of dozens of model providers into one local endpoint, gives you a ChatGPT-style chat on top, saves every request on your PC, and never charges you anything.
+A Windows desktop app that pools the free tiers of dozens of model providers into one local endpoint, gives you a simple chat on top, saves every request on your PC, and never charges you anything.
 
 <p align="center">
   <img src="docs/img/chat-light.jpg" alt="Chat with any free model" width="90%">
@@ -27,7 +27,7 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 
 | | |
 |---|---|
-| **💬 Chat with any free model** | Clean, ChatGPT-style chat with saved history, markdown, copy and regenerate. |
+| **💬 Chat with any free model** | A clean chat with saved history, markdown, copy and regenerate. |
 | **⚡ Smart routing** | Big models for hard prompts, small fast ones for the rest, with automatic fallback when a quota runs out. |
 | **📊 Ranked models** | Every free model sorted from most to least powerful, with side-by-side comparison. |
 | **⚖️ AI Judge** | Runs the same task through several models, has a judge model score them blind, and builds a per-task leaderboard. |
@@ -91,7 +91,7 @@ It's self-contained: it bundles its own Node runtime, the gateway engine and the
 
 | Page | What it does |
 |---|---|
-| Chat (home) | ChatGPT-style chat with any free model: saved history, markdown, copy and regenerate |
+| Chat (home) | Chat with any free model: saved history, markdown, copy and regenerate |
 | Coding agents | Launch Claude Code (free pool) in any folder, or optional Freebuff |
 | Shared context | Per-project memory shared by every AI: activity log, handoff briefing, four ways to connect any AI |
 | Models | Every free model ranked from most to least powerful, with side-by-side comparison |
