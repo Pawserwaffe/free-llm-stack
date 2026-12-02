@@ -533,6 +533,29 @@
   </main>
 </div>
 
+<div class="modal" id="fb-modal" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+  <div class="modal-box fb-box">
+    <div class="fb-top">
+      <div class="agent-icon"><svg class="i"><use href="#i-robot"/></svg></div>
+      <div>
+        <h2 id="fb-title">Turn on Freebuff?</h2>
+        <p class="fb-lead">Freebuff is free, and it stays free here.</p>
+      </div>
+    </div>
+    <ul class="fb-points">
+      <li><b>A separate coding agent.</b> Made by Codebuff. Its hosted models (such as DeepSeek, MiniMax and MiMo) are paid for by ads that Freebuff shows inside its own app.</li>
+      <li><b>We only launch it.</b> Free LLM Stack opens the official Freebuff client and nothing more. We don't show, change or sell those ads, and we earn nothing from them. Free LLM Stack has no ads of its own and makes no money at all.</li>
+      <li><b>Its own terms apply.</b> While you use Freebuff, your prompts and code go to Freebuff's service under its terms and privacy policy, not ours. The first launch downloads its client.</li>
+    </ul>
+    <p class="muted small">You can turn it off again any time in Settings.</p>
+    <div class="fb-foot">
+      <button class="ghost" id="fb-about">About Freebuff <svg class="i"><use href="#i-ext"/></svg></button>
+      <span class="fb-spacer"></span>
+      <button class="ghost" id="fb-cancel">Not now</button>
+      <button class="primary" id="fb-ok">Turn on Freebuff</button>
+    </div>
+  </div>
+</div>
 <div class="modal" id="setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title">
   <div class="modal-box setup-box">
     <h2 id="setup-title">Welcome to Free LLM Stack</h2>

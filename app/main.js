@@ -472,25 +472,9 @@ ipcMain.handle('key:copy', async () => { const k = await getUnifiedKey(); if (k)
 // Freebuff is a separate, ad-supported service. It stays off until the user
 // has read what it is and turned it on.
 const FREEBUFF_URL = 'https://github.com/CodebuffAI/freebuff';
-ipcMain.handle('freebuff:set', async (_e, on) => {
-  if (!on) { settings.freebuff = false; saveSettings(settings); return false; }
-  for (;;) {
-    const r = await dialog.showMessageBox(win, {
-      type: 'info', title: 'Turn on Freebuff?',
-      message: 'Freebuff is free, and it stays free here.',
-      detail: [
-        'Freebuff is a separate coding agent made by Codebuff. Its hosted models (such as DeepSeek, MiniMax and MiMo) are paid for by ads that Freebuff shows inside its own app.',
-        'Free LLM Stack only opens the official Freebuff client for you. It is a launcher and nothing more: we don\'t show, change or sell those ads, and we earn nothing from them. Free LLM Stack has no ads of its own and makes no money at all.',
-        'While you use Freebuff, your prompts and code go to Freebuff\'s service under its own terms and privacy policy, not ours. The first launch downloads the Freebuff client from Freebuff.',
-        'You can turn it off again at any time in Settings.',
-      ].join('\n\n'),
-      buttons: ['Turn on Freebuff', 'Not now', 'About Freebuff…'], defaultId: 1, cancelId: 1, noLink: true,
-    });
-    if (r.response === 2) { shell.openExternal(FREEBUFF_URL); continue; }
-    settings.freebuff = r.response === 0; saveSettings(settings);
-    return settings.freebuff;
-  }
-});
+// The app shows its own explanation panel before calling this with true.
+ipcMain.handle('freebuff:set', (_e, on) => { settings.freebuff = !!on; saveSettings(settings); return settings.freebuff; });
+ipcMain.handle('freebuff:about', () => shell.openExternal(FREEBUFF_URL));
 ipcMain.handle('launch:freebuff', async () => {
   if (!settings.freebuff) return { ok: false, reason: 'off' };
   let cmd;

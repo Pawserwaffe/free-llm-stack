@@ -110,7 +110,27 @@ function renderFreebuff() {
   $('#fb-hint').textContent = on ? 'Turn it off any time in Settings.' : 'Off until you turn it on. Nothing of Freebuff runs or downloads while it is off.';
   $('#set-freebuff').checked = on;
 }
+// In-app explanation shown before Freebuff is turned on. Resolves true only on "Turn on".
+function confirmFreebuff() {
+  const m = $('#fb-modal');
+  return new Promise(resolve => {
+    const done = ok => {
+      m.classList.remove('show');
+      m.onclick = null; document.removeEventListener('keydown', onKey, true);
+      resolve(ok);
+    };
+    const onKey = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); done(false); } };
+    $('#fb-ok').onclick = () => done(true);
+    $('#fb-cancel').onclick = () => done(false);
+    $('#fb-about').onclick = () => S.freebuffAbout();
+    m.onclick = e => { if (e.target === m) done(false); };
+    document.addEventListener('keydown', onKey, true);
+    m.classList.add('show');
+    setTimeout(() => $('#fb-cancel').focus(), 50);
+  });
+}
 async function setFreebuff(on) {
+  if (on && !settings?.freebuff && !(await confirmFreebuff())) { renderFreebuff(); return false; }
   settings.freebuff = await S.setFreebuff(on);
   renderFreebuff();
   if (on && settings.freebuff) toast('Freebuff is on', 'good');

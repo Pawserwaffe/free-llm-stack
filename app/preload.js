@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('stack', {
   authStatus: () => invoke('auth:status'),
   launchFreebuff: () => invoke('launch:freebuff'),
   setFreebuff: on => invoke('freebuff:set', on),
+  freebuffAbout: () => invoke('freebuff:about'),
   setupDone: () => invoke('setup:done'),
   launchClaude: () => invoke('launch:claude'),
   api: (method, path, body) => invoke('api', { method, path, body }),
