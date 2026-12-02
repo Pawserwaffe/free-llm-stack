@@ -122,20 +122,32 @@
   });
 
   // ---------- sending ----------
-  async function run() {
+  // The app-facts note (~750 tokens) only goes along when the chat is about the app.
+  const ABOUT_APP = /(this (app|program|tool)|the app|free llm stack|gateway|relay|ledger|providers?|api keys?|keys?|quotas?|free(ly)?|tokens?|judge|rout(ing|er)|freebuff|claude code|transparenw*|telemetry|privacy|installw*|settings?|themes?|ollama|rate limits?|limits?|cost|paid|pay|billed|sidebar|shared context|handoff|token saver)/i;
+  const fmtTok = n => n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
+
+  async function run(regen = false) {
     const m = { role: 'assistant', content: '', streaming: true };
     chat.messages.push(m);
     streamEl = msgEl(m); streamEl._m = m;
     $('#chat-log').appendChild(streamEl); place(); scrollDown();
     busyId = `p${Date.now()}`; syncSend();
     const history = chat.messages.filter(x => x !== m && !x.error).map(x => ({ role: x.role, content: x.content }));
-    if (window.appContext) history.unshift({ role: 'system', content: window.appContext() });
-    const r = await S.playSend({ id: busyId, model: modelSel.value, messages: history });
+    let contextSkipped = 0;
+    if (window.appContext) {
+      const cfg = (await S.saverGet().catch(() => null))?.config;
+      const note = window.appContext();
+      const relevant = history.some(x => x.role === 'user' && ABOUT_APP.test(x.content));
+      if (!cfg?.smartContext || relevant) history.unshift({ role: 'system', content: note });
+      else contextSkipped = note.length;
+    }
+    const r = await S.playSend({ id: busyId, model: modelSel.value, messages: history, noCache: regen, contextSkipped });
     busyId = null; m.streaming = false;
     if (r.ok) {
       m.content = r.text || m.content;
       const tok = r.usage ? ` · ${r.usage.completion_tokens ?? '?'} tokens` : '';
-      m.meta = `${r.served} · ${(r.totalMs / 1000).toFixed(1)}s${tok} · $0.00`;
+      const saved = r.savedTotal > 0 ? ` · saved ~${fmtTok(r.savedTotal)} tokens` : '';
+      m.meta = r.cached ? `${r.served} · reused answer, no quota used${saved}` : `${r.served} · ${(r.totalMs / 1000).toFixed(1)}s${tok}${saved} · $0.00`;
     } else {
       m.content = r.text || m.content;
       m.meta = r.error; m.error = !m.content;
@@ -158,7 +170,7 @@
     const i = chat.messages.indexOf(m);
     if (i < 0) return;
     chat.messages.splice(i, 1);
-    renderAll(); run();
+    renderAll(); run(true);
   }
 
   // ---------- history ----------

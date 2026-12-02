@@ -287,18 +287,25 @@ ipcMain.handle('ollama:detect', async () => {
 
 // Playground: stream a chat completion, forwarding deltas to the window.
 const playStreams = new Map();
-ipcMain.handle('play:send', async (_e, { id, model, messages }) => {
+ipcMain.handle('play:send', async (_e, { id, model, messages, noCache, contextSkipped = 0 }) => {
   const key = await getUnifiedKey();
   if (!key) return { ok: false, error: 'Start the gateway first.' };
   const ctrl = new AbortController();
   playStreams.set(id, ctrl);
   const start = Date.now();
-  let first = null, served = model, usage = null, text = '';
+  let first = null, served = model, usage = null, text = '', prep = null;
+  const lastUser = [...messages].reverse().find(m => m.role === 'user');
   try {
+    prep = await saver.prepare({ model, messages }, { noCache, extraSaved: Math.round(contextSkipped / 4) });
+    const savedTotal = Object.values(prep.saved).reduce((a, b) => a + b, 0);
+    if (prep.hit) {
+      send('play:delta', { id, delta: prep.hit.text });
+      return { ok: true, cached: true, served: prep.hit.model || model, usage: null, strategy: 'cache', ttfbMs: 0, totalMs: Date.now() - start, text: prep.hit.text, saved: prep.saved, savedTotal };
+    }
     const res = await fetch(`${BASE}/v1/chat/completions`, {
       method: 'POST', signal: ctrl.signal,
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, messages, stream: true, stream_options: { include_usage: true } }),
+      body: JSON.stringify({ ...prep.body, stream: true, stream_options: { include_usage: true } }),
     });
     if (!res.ok) {
       const t = await res.text(); let j; try { j = JSON.parse(t); } catch {}
@@ -321,9 +328,9 @@ ipcMain.handle('play:send', async (_e, { id, model, messages }) => {
         if (d) { if (first === null) first = Date.now() - start; text += d; send('play:delta', { id, delta: d }); }
       }
     }
-    const lastUser = [...messages].reverse().find(m => m.role === 'user');
     ctx?.addEvent(ctx.activeId(), { source: 'playground', agent: 'Playground', model: served, user: lastUser?.content || '', assistant: text });
-    return { ok: true, served, usage, strategy, ttfbMs: first, totalMs: Date.now() - start, text };
+    saver.store(prep.key, { text, model: served, usage });
+    return { ok: true, served, usage, strategy, ttfbMs: first, totalMs: Date.now() - start, text, saved: prep.saved, savedTotal };
   } catch (e) {
     return { ok: false, error: e.name === 'AbortError' ? 'Stopped' : e.message, text };
   } finally { playStreams.delete(id); }
@@ -568,11 +575,19 @@ ipcMain.handle('trust:wipe', async () => {
   fs.rmSync(path.join(app.getPath('userData'), 'context'), { recursive: true, force: true });
   fs.rmSync(judgeFile(), { force: true });
   fs.rmSync(chatsFile(), { force: true });
-  ctx = createContext({ storeDir: ctxStore(), gatewayBase: BASE, getKey: getUnifiedKey, log, onChange: id => send('context:changed', id) });
+  ctx = createContext({ storeDir: ctxStore(), gatewayBase: BASE, getKey: getUnifiedKey, log, saver, onChange: id => send('context:changed', id) });
   log('Local history deleted.');
   return { ok: true };
 });
 ipcMain.handle('open:path', (_e, p) => { if (typeof p === 'string' && p.startsWith(app.getPath('userData'))) shell.openPath(p); });
+
+// ---------- token saver ----------
+const { createSaver } = require('./saver');
+let saver = null;
+ipcMain.handle('saver:get', () => ({ config: saver.config(), stats: saver.stats() }));
+ipcMain.handle('saver:set', (_e, patch) => saver.setConfig(patch || {}));
+ipcMain.handle('saver:clearCache', () => { saver.clearCache(); return true; });
+ipcMain.handle('saver:resetStats', () => { saver.resetStats(); return true; });
 
 // ---------- shared context between AIs ----------
 const { createContext } = require('./context');
@@ -717,8 +732,9 @@ app.on('second-instance', showWindow);
 app.whenReady().then(async () => {
   app.setAppUserModelId('com.freellmstack.app');
   settings = loadSettings();
+  saver = createSaver({ dir: app.getPath('userData'), gatewayBase: BASE, getKey: getUnifiedKey, log });
   ctx = createContext({
-    storeDir: ctxStore(), gatewayBase: BASE, getKey: getUnifiedKey, log,
+    storeDir: ctxStore(), gatewayBase: BASE, getKey: getUnifiedKey, log, saver,
     onChange: id => send('context:changed', id),
   });
   ctx.startRelay(RELAY_PORT);
@@ -732,5 +748,6 @@ app.whenReady().then(async () => {
 app.on('window-all-closed', () => { /* stay in tray */ });
 app.on('before-quit', async e => {
   quitting = true;
+  saver?.flush();
   if (gateway) { e.preventDefault(); await stopGateway(); app.quit(); }
 });

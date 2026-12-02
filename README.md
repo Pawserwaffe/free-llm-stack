@@ -34,6 +34,7 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 | **🔁 Shared context** | Switch AIs mid-project. The next one picks up where the last left off, via a handoff file, a relay, MCP or the clipboard. |
 | **🔑 Dozens of sources** | Built-in providers, extra free sources and your own custom endpoints (Ollama, LM Studio, any OpenAI-compatible API). |
 | **⌨️ Coding agents** | Launch Claude Code on the free pool, or Freebuff, in any folder. |
+| **♻️ Token saver** | Reuses identical answers, trims whitespace and only sends app facts when needed, automatically. Optional: send repeated code once, compact long chats into a summary, short answers, reply length cap. |
 | **🧾 Every request saved locally** | Provider, model, tokens, speed and cost ($0.00) for each call, with CSV export. |
 
 <table>
@@ -95,7 +96,7 @@ It's self-contained: it bundles its own Node runtime, the gateway engine and the
 | AI Judge | Same task through several models, blind-scored by a judge model; per-task leaderboard |
 | Smart routing | Routing mode, quota stretching, Claude Code model tiers |
 | Providers & keys | Add, check, enable and remove provider keys; extra free sources; custom providers |
-| Tokens | Free allowance, usage, the "10.1B" explanation, more ways to get free tokens |
+| Tokens | Free allowance, usage, token saver settings and savings, the "10.1B" explanation, more ways to get free tokens |
 | Ledger | Every request, live |
 | Transparency | Promises, free-only check, data flow, provider data practices, export and delete your data, licenses |
 | Settings | Gateway controls and log, light marble (default) / dark marble / hacker / system theme, connection snippets, startup behaviour |

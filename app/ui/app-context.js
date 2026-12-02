@@ -24,6 +24,7 @@ HOW IT STAYS FREE
 WHERE THINGS ARE (sidebar)
 - Chat (home), Coding agents (launch Claude Code on the free pool, or Freebuff), Models (ranked, compare), AI Judge (blind-score models on tasks), Shared context (handoff between AIs), Smart routing, Providers & keys (add keys, paste many at once, extra and custom sources), Tokens (allowance and usage), Ledger, Transparency, Settings (themes, gateway, connection snippets). Ctrl+K opens search.
 - To get more free capacity: Providers & keys → "Get key" for each provider, then paste the key.
+- Token saving (Tokens page → Save tokens): on by default it reuses identical answers for 24h, trims whitespace and only sends this app note when relevant; optional: reuse code (send repeated code once, ask for changed parts only), compact long conversations into a summary, short answers, and a reply length cap. These apply to Chat and the relay.
 
 Be concise and accurate. If you're not sure about a detail of the app, say so rather than guessing.`;
 };

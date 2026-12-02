@@ -348,6 +348,36 @@
         <div class="card"><h3>Used</h3><div id="tok-usage" class="muted small">Loading…</div></div>
         <div class="card"><h3>Allowance by provider</h3><div id="tok-pools" class="muted small">Loading…</div></div>
       </div>
+      <div class="card" id="saver-card">
+        <div class="saver-head">
+          <div><h3>Save tokens</h3><p class="muted small">Makes your free quota go further. Applies to Chat and to apps connected through the relay (localhost:3002).</p></div>
+          <div class="saver-actions"><button class="ghost sm" id="saver-clear">Clear saved answers</button><button class="ghost sm" id="saver-reset">Reset counters</button></div>
+        </div>
+        <div class="ustats" id="saver-stats"></div>
+        <div class="saver-cols">
+          <div>
+            <div class="saver-label">On automatically</div>
+            <label class="toggle"><input type="checkbox" data-sv="cache"><span></span>Reuse identical answers</label>
+            <p class="toggle-sub muted small">Asking the exact same thing again returns the saved answer instantly, for 24 hours. Regenerate always asks fresh.</p>
+            <label class="toggle"><input type="checkbox" data-sv="trim"><span></span>Trim whitespace</label>
+            <p class="toggle-sub muted small">Strips trailing spaces and runs of blank lines from messages before sending.</p>
+            <label class="toggle"><input type="checkbox" data-sv="smartContext"><span></span>Send app facts only when needed</label>
+            <p class="toggle-sub muted small">Chat only adds its note about this app (~750 tokens) when you ask about the app.</p>
+          </div>
+          <div>
+            <div class="saver-label">Turn on if you want</div>
+            <label class="toggle"><input type="checkbox" data-sv="reuseCode"><span></span>Reuse code</label>
+            <p class="toggle-sub muted small">Sends each repeated code block once, and asks models to reply with only the changed parts of code, not whole files.</p>
+            <label class="toggle"><input type="checkbox" data-sv="compact"><span></span>Compact long conversations</label>
+            <p class="toggle-sub muted small">Past <select id="saver-compactAt" class="sm"><option value="3000">3K</option><option value="6000">6K</option><option value="12000">12K</option><option value="24000">24K</option></select> tokens, older messages are replaced by a short summary written by a fast model. The last few messages are always sent in full.</p>
+            <label class="toggle"><input type="checkbox" data-sv="concise"><span></span>Short answers</label>
+            <p class="toggle-sub muted small">Asks models to skip preamble and recaps.</p>
+            <div class="toggle saver-cap">Reply length cap <select id="saver-maxOutput" class="sm"><option value="0">Off</option><option value="512">512 tokens</option><option value="1024">1,024 tokens</option><option value="2048">2,048 tokens</option><option value="4096">4,096 tokens</option></select></div>
+            <p class="toggle-sub muted small" style="margin-left:0">Used when an app doesn't set its own limit.</p>
+          </div>
+        </div>
+        <p class="muted small">Savings are estimates (about 4 characters per token), shown net of what compaction and the extra instructions cost. Reused answers are served from this PC, so they don't appear in the Ledger.</p>
+      </div>
       <details class="card more">
         <summary>About the "10.1 billion tokens" claim</summary>
         <div class="explain">
@@ -515,6 +545,7 @@
 <script src="judge-ui.js"></script>
 <script src="keys-ui.js"></script>
 <script src="tokens-ui.js"></script>
+<script src="saver-ui.js"></script>
 <script src="app-context.js"></script>
 <script src="chat-ui.js"></script>
 <script src="context-ui.js"></script>

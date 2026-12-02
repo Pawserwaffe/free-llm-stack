@@ -602,6 +602,14 @@ td.heat.lo { color: var(--err); background: rgba(var(--err-rgb), 0.08); }
 .explain p { margin: 8px 0; }
 .explain b { color: var(--text); }
 .explain ol { padding-left: 20px; display: grid; gap: 7px; margin: 10px 0; }
+.saver-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.saver-head p { margin: 4px 0 0; }
+.saver-actions { display: flex; gap: 8px; flex: none; }
+.saver-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 8px; }
+.saver-label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin-bottom: 4px; }
+.saver-cap { cursor: default; justify-content: space-between; }
+#saver-card select.sm { padding-top: 2px; padding-bottom: 2px; padding-left: 10px; height: auto; font-size: 12px; }
+@media (max-width: 1100px) { .saver-cols { grid-template-columns: 1fr; } }
 .ways { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; margin: 14px 0; }
 .way { display: flex; flex-direction: column; padding: 16px; border-radius: 14px; background: var(--well); }
 .way.bad { background: rgba(var(--err-rgb), 0.06); }

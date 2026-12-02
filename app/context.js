@@ -18,7 +18,7 @@ const MARK_START = '<!-- shared-context:start -->';
 const MARK_END = '<!-- shared-context:end -->';
 const INJECT_TAG = '[shared-context]';
 
-function createContext({ storeDir, gatewayBase, getKey, log = () => {}, onChange = () => {} }) {
+function createContext({ storeDir, gatewayBase, getKey, saver = null, log = () => {}, onChange = () => {} }) {
   fs.mkdirSync(storeDir, { recursive: true });
 
   // ---------- workspaces ----------
@@ -306,7 +306,7 @@ Merge with the previous handoff: keep what is still true, drop what is obsolete.
         let raw = Buffer.concat(chunks);
         const isChat = req.method === 'POST' && /\/v1\/chat\/completions$/.test(req.url.split('?')[0]);
         const isMsgs = req.method === 'POST' && /\/v1\/messages$/.test(req.url.split('?')[0]);
-        let body = null, wsId = null, ws = null;
+        let body = null, wsId = null, ws = null, prep = null;
         if ((isChat || isMsgs) && raw.length) {
           try { body = JSON.parse(raw.toString('utf8')); } catch {}
           if (body) {
@@ -314,6 +314,17 @@ Merge with the previous handoff: keep what is still true, drop what is obsolete.
             if (ws?.inject) {
               const h = readHandoff(wsId);
               if (isChat ? injectOpenAI(body, h) : injectAnthropic(body, h)) raw = Buffer.from(JSON.stringify(body));
+            }
+            if (saver) {
+              const format = isChat ? 'openai' : 'anthropic';
+              const noCache = /no-cache|no-store/i.test(String(req.headers['cache-control'] || '')) || !!req.headers['x-no-cache'];
+              prep = await saver.prepare(body, { format, noCache });
+              if (prep.hit) {
+                saver.replay(res, prep.hit, { format, stream: !!body.stream, model: body.model });
+                addEvent(wsId, { source: 'relay', agent: clientName(req), model: prep.hit.model || body.model, user: lastUserText(body.messages), assistant: prep.hit.text });
+                return;
+              }
+              raw = Buffer.from(JSON.stringify(prep.body));
             }
           }
         }
@@ -355,6 +366,7 @@ Merge with the previous handoff: keep what is still true, drop what is obsolete.
             try { const j = JSON.parse(text); served = j.model || served; answer = j.choices?.[0]?.message?.content ?? (j.content || []).map(p => p.text || '').join(''); } catch {}
           }
           addEvent(wsId, { source: 'relay', agent: clientName(req), model: served, user: lastUserText(body.messages), assistant: answer });
+          if (prep?.key && typeof answer === 'string' && answer) saver.store(prep.key, { text: answer, model: served });
         }
       } catch (e) {
         if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'application/json' });
