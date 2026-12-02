@@ -1,19 +1,69 @@
-# Free LLM Stack
+<p align="center">
+  <img src="docs/img/banner.png" alt="Free LLM Stack: the transparent, 100% free LLM aggregator" width="100%">
+</p>
 
-**The transparent, 100% free LLM aggregator.** A Windows desktop app that pools the free tiers of dozens of model providers into one local endpoint, shows you every request it makes, and never charges you anything.
+<p align="center">
+  <a href="https://github.com/Pawserwaffe/free-llm-stack/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Pawserwaffe/free-llm-stack?style=flat-square&color=1d1d1f"></a>
+  <a href="https://github.com/Pawserwaffe/free-llm-stack/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Pawserwaffe/free-llm-stack/total?style=flat-square&color=0071e3"></a>
+  <img alt="Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-6e6e73?style=flat-square">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-248a3d?style=flat-square"></a>
+  <img alt="Cost $0.00" src="https://img.shields.io/badge/cost-%240.00-a35cf0?style=flat-square">
+</p>
 
-**Install it:** download `FreeLLMStack-Setup-1.12.0.exe` from the [latest release](https://github.com/Pawserwaffe/free-llm-stack/releases/latest) and run it. It's self-contained: it bundles its own Node runtime, the gateway engine and Freebuff. Claude Code is the only thing it uses from your PC. Your data lives in `%APPDATA%\Free LLM Stack`. The installer is unsigned, so SmartScreen warns on first run: choose **More info → Run anyway**.
+<p align="center">
+  <b><a href="https://github.com/Pawserwaffe/free-llm-stack/releases/latest">Download for Windows</a></b>
+  &nbsp;·&nbsp; <a href="https://pawserwaffe.github.io/free-llm-stack/">Website</a>
+  &nbsp;·&nbsp; <a href="#the-promise-and-how-you-can-check-it">Transparency</a>
+  &nbsp;·&nbsp; <a href="#build-it-yourself">Build from source</a>
+</p>
 
-**Build it yourself:** you need Node.js 20–24 and Git. Clone this repo, then clone the engine into it and build:
+A Windows desktop app that pools the free tiers of dozens of model providers into one local endpoint, gives you a ChatGPT-style chat on top, saves every request on your PC, and never charges you anything.
 
-```powershell
-git clone https://github.com/tashfeenahmed/freellmapi.git freellmapi
-cd freellmapi; npm ci; cd ..\app; npm ci
-npm run stage
-npm run dist
-```
+<p align="center">
+  <img src="docs/img/chat-light.jpg" alt="Chat with any free model" width="90%">
+</p>
 
-The installer lands in `dist\`.
+## Highlights
+
+| | |
+|---|---|
+| **💬 Chat with any free model** | Clean, ChatGPT-style chat with saved history, markdown, copy and regenerate. |
+| **⚡ Smart routing** | Big models for hard prompts, small fast ones for the rest, with automatic fallback when a quota runs out. |
+| **📊 Ranked models** | Every free model sorted from most to least powerful, with side-by-side comparison. |
+| **⚖️ AI Judge** | Runs the same task through several models, has a judge model score them blind, and builds a per-task leaderboard. |
+| **🔁 Shared context** | Switch AIs mid-project. The next one picks up where the last left off, via a handoff file, a relay, MCP or the clipboard. |
+| **🔑 Dozens of sources** | Built-in providers, extra free sources and your own custom endpoints (Ollama, LM Studio, any OpenAI-compatible API). |
+| **⌨️ Coding agents** | Launch Claude Code on the free pool, or Freebuff, in any folder. |
+| **🧾 Every request saved locally** | Provider, model, tokens, speed and cost ($0.00) for each call, with CSV export. |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/models-light.jpg" alt="Models ranked by power"><p align="center"><sub><b>Models</b>, ranked and comparable</sub></p></td>
+    <td width="50%"><img src="docs/img/judge-light.jpg" alt="AI Judge"><p align="center"><sub><b>AI Judge</b>, blind-scored per task</sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/img/providers-light.jpg" alt="Providers and keys"><p align="center"><sub><b>Providers &amp; keys</b>, plus custom endpoints</sub></p></td>
+    <td width="50%"><img src="docs/img/trust-light.jpg" alt="Transparency page"><p align="center"><sub><b>Transparency</b>, checked live</sub></p></td>
+  </tr>
+</table>
+
+### Three themes
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/img/home-light.jpg" alt="Light marble theme"><p align="center"><sub>Light marble (default)</sub></p></td>
+    <td width="33%"><img src="docs/img/home-dark.jpg" alt="Dark marble theme"><p align="center"><sub>Dark marble</sub></p></td>
+    <td width="33%"><img src="docs/img/home-hacker.jpg" alt="Hacker theme"><p align="center"><sub>Hacker</sub></p></td>
+  </tr>
+</table>
+
+## Install
+
+1. Download `FreeLLMStack-Setup-1.12.0.exe` from the [latest release](https://github.com/Pawserwaffe/free-llm-stack/releases/latest). You can check it against `SHA256SUMS.txt` on the same page.
+2. Run it. The installer is unsigned, so SmartScreen warns on first run: choose **More info → Run anyway**.
+3. Add a few free provider keys under **Providers & keys**, then start chatting.
+
+It's self-contained: it bundles its own Node runtime, the gateway engine and the Freebuff launcher. Claude Code is the only thing it uses from your PC. Your data lives in `%APPDATA%\Free LLM Stack`.
 
 ## The promise, and how you can check it
 
@@ -25,6 +75,10 @@ The installer lands in `dist\`.
 | No telemetry | The app has no analytics, tracking or account |
 | Keys stay local | Stored encrypted (AES-256-GCM) in the local gateway database; the gateway and relay listen on this PC only |
 | Open source | Transparency → licenses for every component |
+
+<p align="center">
+  <img src="docs/img/ledger-hacker.jpg" alt="The ledger in the hacker theme" width="90%">
+</p>
 
 **Honest limits:**
 - "Free" depends on your provider accounts. If you add a payment method to a provider that also sells paid usage (Google, Mistral, Groq, Cloudflare and others), that provider could bill usage beyond its free quota. Keep those accounts card-free; the Free-only check names the providers this applies to.
@@ -40,7 +94,7 @@ The installer lands in `dist\`.
 | Models | Every free model ranked from most to least powerful, with side-by-side comparison |
 | AI Judge | Same task through several models, blind-scored by a judge model; per-task leaderboard |
 | Smart routing | Routing mode, quota stretching, Claude Code model tiers |
-| Providers & keys | Add, check, enable and remove provider keys |
+| Providers & keys | Add, check, enable and remove provider keys; extra free sources; custom providers |
 | Tokens | Free allowance, usage, the "10.1B" explanation, more ways to get free tokens |
 | Ledger | Every request, live |
 | Transparency | Promises, free-only check, data flow, provider data practices, export and delete your data, licenses |
@@ -55,11 +109,25 @@ The installer lands in `dist\`.
 - **MCP server:** `shared-context`, with the tools `get_project_context`, `save_context_note` and `list_recent_activity`.
 - **Clipboard:** for web chats.
 
-## How it's built
+## Build it yourself
+
+You need Node.js 20–24 and Git. Clone this repo, then clone the engine into it and build:
+
+```powershell
+git clone https://github.com/tashfeenahmed/freellmapi.git freellmapi
+cd freellmapi; npm ci; cd ..\app; npm ci
+npm run stage
+npm run dist
+```
+
+The installer lands in `dist\`.
+
+### How it's built
 
 - `app/`: the Electron app. `npm start` runs it in development.
 - `freellmapi/`: the gateway engine, [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) (MIT), driven through its local API.
 - `build/stage.ps1`: stages the gateway, a Node runtime and Freebuff for the installer, and smoke-tests the staged gateway.
+- `docs/`: the [website](https://pawserwaffe.github.io/free-llm-stack/), served by GitHub Pages.
 - Fonts: Geist and Geist Mono (SIL OFL 1.1), bundled in `app/ui/fonts`.
 
 ## License
