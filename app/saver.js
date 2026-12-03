@@ -15,6 +15,7 @@ const DEFAULTS = {
   compactAt: 6000,      // estimated tokens before compaction starts
   concise: false,       // ask for short answers
   maxOutput: 0,         // cap reply length when the client doesn't set one (0 = off)
+  historyLimit: 0,      // send only the last N messages of a conversation (0 = off)
 };
 const CACHE_TTL = 24 * 3600e3;
 const CACHE_MAX = 300;
@@ -31,8 +32,21 @@ function createSaver({ dir, gatewayBase, getKey, log = () => {} }) {
   const cacheFile = path.join(dir, 'saver-cache.json');
   const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
   let cfg = { ...DEFAULTS, ...read(cfgFile, {}) };
-  const blankStats = () => ({ since: Date.now(), requests: 0, cacheHits: 0, saved: { cache: 0, trim: 0, reuseCode: 0, compact: 0, smartContext: 0 }, spent: { compact: 0, instructions: 0 } });
-  let stats = { ...blankStats(), ...read(statsFile, {}) };
+  const blankStats = () => ({
+    since: Date.now(), requests: 0, cacheHits: 0,
+    saved: { cache: 0, trim: 0, reuseCode: 0, compact: 0, smartContext: 0, history: 0 },
+    spent: { compact: 0, instructions: 0 },
+    // What requests would have cost without the saver, and what was actually sent.
+    totals: { before: 0, sent: 0 },
+    // How often each feature actually changed a request.
+    hits: { cache: 0, trim: 0, reuseCode: 0, compact: 0, smartContext: 0, history: 0 },
+    lastCompact: null,
+  });
+  function loadStats() {
+    const b = blankStats(), r = read(statsFile, {});
+    return { ...b, ...r, saved: { ...b.saved, ...r.saved }, spent: { ...b.spent, ...r.spent }, totals: { ...b.totals, ...r.totals }, hits: { ...b.hits, ...r.hits } };
+  }
+  let stats = loadStats();
   let cache = read(cacheFile, {});
   let dirty = new Set(), timer = null;
   const flush = () => {
@@ -127,6 +141,23 @@ function createSaver({ dir, gatewayBase, getKey, log = () => {} }) {
     const before = size(body);
     body.messages = [...msgs.slice(0, first), ...conv.slice(cut)];
     addSystem(body, `${TAG} Earlier messages in this conversation were replaced by this summary to save tokens:\n${summary}`, format);
+    const after = size(body);
+    stats.lastCompact = { at: Date.now(), messages: cut, kept: conv.length - cut, before, after, summary: est(summary), fresh: from < cut };
+    return Math.max(0, before - after);
+  }
+
+  // Keeps only the last N conversation messages. The cut always lands on a
+  // user message, so a tool result is never separated from its call.
+  function limitHistory(body, format) {
+    const msgs = body.messages;
+    let first = 0; if (format !== 'anthropic') while (first < msgs.length && msgs[first].role === 'system') first++;
+    const conv = msgs.slice(first);
+    if (conv.length <= cfg.historyLimit) return 0;
+    let cut = conv.length - cfg.historyLimit;
+    while (cut < conv.length && conv[cut].role !== 'user') cut++;
+    if (cut >= conv.length - 1) return 0;
+    const before = size(body);
+    body.messages = [...msgs.slice(0, first), ...conv.slice(cut)];
     return Math.max(0, before - size(body));
   }
 
@@ -134,7 +165,7 @@ function createSaver({ dir, gatewayBase, getKey, log = () => {} }) {
   function cacheKey(body, format) {
     if (!cfg.cache || body.tools || body.functions || (body.n && body.n > 1)) return null;
     const { stream, stream_options, user, metadata, ...rest } = body;
-    return sha(JSON.stringify({ format, rest, flags: [cfg.concise, cfg.reuseCode, cfg.maxOutput] }));
+    return sha(JSON.stringify({ format, rest, flags: [cfg.concise, cfg.reuseCode, cfg.maxOutput, cfg.historyLimit] }));
   }
   function prune() {
     const now = Date.now();
@@ -150,17 +181,18 @@ function createSaver({ dir, gatewayBase, getKey, log = () => {} }) {
    */
   async function prepare(original, { format = 'openai', noCache = false, extraSaved = 0 } = {}) {
     const body = JSON.parse(JSON.stringify(original));
-    const saved = { trim: 0, reuseCode: 0, compact: 0, smartContext: extraSaved, cache: 0 };
-    stats.requests++;
-    if (extraSaved) stats.saved.smartContext += extraSaved;
+    const saved = { trim: 0, reuseCode: 0, compact: 0, smartContext: extraSaved, cache: 0, history: 0 };
+    const would = size(original) + extraSaved;
+    stats.requests++; stats.totals.before += would;
+    if (extraSaved) { stats.saved.smartContext += extraSaved; stats.hits.smartContext++; }
     const key = noCache ? null : cacheKey(original, format);
     if (key && cache[key] && Date.now() - cache[key].t < CACHE_TTL) {
       const hit = cache[key];
       saved.cache = size(body) + (hit.usage?.completion_tokens || est(hit.text));
-      stats.cacheHits++; stats.saved.cache += saved.cache; persist('stats');
+      stats.cacheHits++; stats.hits.cache++; stats.saved.cache += saved.cache; persist('stats');
       return { body, key, hit, saved };
     }
-    if (!Array.isArray(body.messages)) { persist('stats'); return { body, key, hit: null, saved }; }
+    if (!Array.isArray(body.messages)) { stats.totals.sent += size(body); persist('stats'); return { body, key, hit: null, saved }; }
     let n = size(body);
     if (cfg.trim) {
       body.messages.forEach(m => mapText(m, trimText));
@@ -172,6 +204,7 @@ function createSaver({ dir, gatewayBase, getKey, log = () => {} }) {
       const m = size(body); saved.reuseCode = Math.max(0, n - m); n = m;
     }
     if (cfg.compact) saved.compact = await compact(body, format);
+    if (cfg.historyLimit > 0) saved.history = limitHistory(body, format);
     const notes = [];
     if (cfg.reuseCode) notes.push('When you change code that already appears in this conversation, show only the changed parts (the changed functions, or a unified diff) with enough context to find them, not the whole file again, unless the user asks for the full file.');
     if (cfg.concise) notes.push('Answer concisely: lead with the answer, skip preamble, recaps and repetition. Go into detail only when the user asks for it.');
@@ -180,7 +213,8 @@ function createSaver({ dir, gatewayBase, getKey, log = () => {} }) {
       addSystem(body, text, format); stats.spent.instructions += est(text);
     }
     if (cfg.maxOutput > 0 && format === 'openai' && body.max_tokens == null && body.max_completion_tokens == null) body.max_tokens = cfg.maxOutput;
-    for (const k of ['trim', 'reuseCode', 'compact']) stats.saved[k] += saved[k];
+    for (const k of ['trim', 'reuseCode', 'compact', 'history']) { stats.saved[k] += saved[k]; if (saved[k] > 0) stats.hits[k]++; }
+    stats.totals.sent += size(body);
     persist('stats');
     return { body, key, hit: null, saved };
   }
@@ -231,6 +265,7 @@ function createSaver({ dir, gatewayBase, getKey, log = () => {} }) {
       for (const k of ['cache', 'trim', 'smartContext', 'reuseCode', 'compact', 'concise']) if (k in patch) cfg[k] = !!patch[k];
       if ('compactAt' in patch) cfg.compactAt = Math.min(100000, Math.max(1500, Number(patch.compactAt) || DEFAULTS.compactAt));
       if ('maxOutput' in patch) cfg.maxOutput = Math.min(32000, Math.max(0, Math.round(Number(patch.maxOutput) || 0)));
+      if ('historyLimit' in patch) cfg.historyLimit = [0, 10, 20, 40, 80].includes(Number(patch.historyLimit)) ? Number(patch.historyLimit) : 0;
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(cfgFile, JSON.stringify(cfg, null, 2));
       return { ...cfg };

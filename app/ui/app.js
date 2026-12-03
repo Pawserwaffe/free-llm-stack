@@ -58,8 +58,9 @@ function renderState(s) {
   $('#btn-stop').disabled = !s.owned;
   $('#btn-restart').disabled = !s.owned;
   $('#btn-console').disabled = !up;
-  $('#btn-claude').disabled = !up || !hasKey;
-  $('#claude-hint').textContent = !up ? 'Start the gateway first.' : !hasKey ? 'Reading the gateway key…' : '';
+  window.agentsReady = up && hasKey;
+  $('#claude-hint').textContent = !up ? 'Start the gateway to open an agent.' : !hasKey ? 'Reading the gateway key…' : '';
+  window.stackAgents?.render();
   $('#step-gw')?.classList.toggle('done', up);
   $('#step-key')?.classList.toggle('done', !!localStorage.getItem('launched'));
   $('#step-judge')?.classList.toggle('done', !!Object.keys(window.judgeScores || {}).length);
@@ -146,13 +147,7 @@ $('#btn-freebuff').onclick = async () => {
   if (r.ok) { toast(`Freebuff opened in ${r.folder}`, 'good'); localStorage.setItem('launched', '1'); }
   else if (r.reason) toast(r.reason, 'bad');
 };
-$('#btn-claude').onclick = async () => {
-  const r = await S.launchClaude();
-  if (r.ok) { toast(`Claude Code (free pool) opened in ${r.folder}`, 'good'); localStorage.setItem('launched', '1'); }
-  else if (r.reason === 'nokey') { toast('Add your unified key in Settings first', 'bad'); go('settings'); }
-  else if (r.reason === 'gateway') toast('Start the gateway first', 'bad');
-  else if (r.reason) toast(r.reason, 'bad');
-};
+window.goPage = go;
 
 // ---------- smart usage ----------
 function renderMode() {

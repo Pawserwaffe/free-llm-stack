@@ -98,7 +98,7 @@
     if (m.role === 'user') el.innerHTML = `<div class="msg-body">${esc(m.content)}</div>`;
     else {
       el.innerHTML = `<div class="msg-body">${m.content ? md(m.content) : '<span class="typing"><i></i><i></i><i></i></span>'}</div>`;
-      if (m.meta) el.insertAdjacentHTML('beforeend', `<div class="msg-meta${m.error ? ' err' : ''}">${esc(m.meta)}</div>`);
+      if (m.meta) el.insertAdjacentHTML('beforeend', `<div class="msg-meta${m.error ? ' err' : ''}"${m.metaTip ? ` title="${esc(m.metaTip)}"` : ''}>${esc(m.meta)}</div>`);
       if (m.content && !m.streaming) {
         el.insertAdjacentHTML('beforeend', `<div class="msg-tools"><button class="ghost" data-act="copy"><svg class="i"><use href="#i-copy"/></svg>Copy</button><button class="ghost" data-act="regen"><svg class="i"><use href="#i-refresh"/></svg>Regenerate</button></div>`);
         el.querySelector('[data-act=copy]').onclick = () => { S.copy(m.content); toast('Copied'); };
@@ -147,6 +147,8 @@
       m.content = r.text || m.content;
       const tok = r.usage ? ` · ${r.usage.completion_tokens ?? '?'} tokens` : '';
       const saved = r.savedTotal > 0 ? ` · saved ~${fmtTok(r.savedTotal)} tokens` : '';
+      const NAMES = { cache: 'reused answer', trim: 'trim whitespace', smartContext: 'app facts left out', reuseCode: 'repeated code', compact: 'compaction', history: 'history limit' };
+      m.metaTip = r.saved ? Object.entries(r.saved).filter(([, v]) => v > 0).map(([k, v]) => `${NAMES[k] || k}: ~${fmtTok(v)} tokens`).join('\n') : '';
       m.meta = r.cached ? `${r.served} · reused answer, no quota used${saved}` : `${r.served} · ${(r.totalMs / 1000).toFixed(1)}s${tok}${saved} · $0.00`;
     } else {
       m.content = r.text || m.content;

@@ -102,16 +102,15 @@
 
     <!-- AGENTS -->
     <section class="page" id="page-agents">
-      <h1>Coding agents</h1>
-      <p class="sub">Open an agent in any project folder.</p>
-      <div class="grid">
-        <div class="card">
-          <div class="agent-icon"><svg class="i"><use href="#i-terminal"/></svg></div>
-          <h3>Claude Code</h3>
-          <p>Runs on your free model pool.</p>
-          <button class="primary" id="btn-claude"><svg class="i"><use href="#i-folder"/></svg>Open in a folder…</button>
-          <div class="hint" id="claude-hint"></div>
+      <div class="page-head">
+        <div>
+          <h1>Coding agents</h1>
+          <p class="sub">Install any of these and open it in a project folder. They all run on your free pool, share the project handoff, and get the plugins you turn on below, so you can switch agents mid-project or run several side by side.</p>
         </div>
+        <button class="ghost" id="ag-refresh">Refresh</button>
+      </div>
+      <div class="hint" id="claude-hint" style="margin-bottom:10px"></div>
+      <div class="grid ag-grid" id="ag-grid">
         <div class="card" id="fb-card">
           <div class="agent-icon"><svg class="i"><use href="#i-robot"/></svg></div>
           <h3>Freebuff <span class="badge" id="fb-badge">Optional</span></h3>
@@ -119,6 +118,20 @@
           <button class="primary" id="btn-freebuff"><svg class="i"><use href="#i-folder"/></svg>Open in a folder…</button>
           <div class="hint" id="fb-hint" style="color: var(--text-2)"></div>
         </div>
+      </div>
+      <div class="card pl-card">
+        <div class="saver-head">
+          <div><h3>Plugins (MCP)</h3><p class="muted small">Tools every agent you open here gets: Claude Code, Codex, OpenCode and Qwen Code. They're passed in at launch only, so nothing is written to the agents' own settings. Aider doesn't support plugins.</p></div>
+        </div>
+        <div class="pl-list" id="pl-list"><div class="muted small">Loading…</div></div>
+        <details class="sv-how pl-add"><summary>Add your own plugin</summary>
+          <div class="pl-form">
+            <input type="text" id="pl-name" placeholder="Name, e.g. GitHub" spellcheck="false">
+            <input type="text" id="pl-cmd" placeholder="Command, e.g. npx -y @modelcontextprotocol/server-github" spellcheck="false">
+            <button class="primary sm" id="pl-addbtn">Add</button>
+          </div>
+          <p class="muted small">Any MCP server that runs as a command (stdio). Settings it needs, like tokens, must already be set in your environment.</p>
+        </details>
       </div>
     </section>
 
@@ -354,30 +367,14 @@
           <div><h3>Save tokens</h3><p class="muted small">Makes your free quota go further. Applies to Chat and to apps connected through the relay (localhost:3002).</p></div>
           <div class="saver-actions"><button class="ghost sm" id="saver-clear">Clear saved answers</button><button class="ghost sm" id="saver-reset">Reset counters</button></div>
         </div>
-        <div class="ustats" id="saver-stats"></div>
-        <div class="saver-cols">
-          <div>
-            <div class="saver-label">On automatically</div>
-            <label class="toggle"><input type="checkbox" data-sv="cache"><span></span>Reuse identical answers</label>
-            <p class="toggle-sub muted small">Asking the exact same thing again returns the saved answer instantly, for 24 hours. Regenerate always asks fresh.</p>
-            <label class="toggle"><input type="checkbox" data-sv="trim"><span></span>Trim whitespace</label>
-            <p class="toggle-sub muted small">Strips trailing spaces and runs of blank lines from messages before sending.</p>
-            <label class="toggle"><input type="checkbox" data-sv="smartContext"><span></span>Send app facts only when needed</label>
-            <p class="toggle-sub muted small">Chat only adds its note about this app (~750 tokens) when you ask about the app.</p>
-          </div>
-          <div>
-            <div class="saver-label">Turn on if you want</div>
-            <label class="toggle"><input type="checkbox" data-sv="reuseCode"><span></span>Reuse code</label>
-            <p class="toggle-sub muted small">Sends each repeated code block once, and asks models to reply with only the changed parts of code, not whole files.</p>
-            <label class="toggle"><input type="checkbox" data-sv="compact"><span></span>Compact long conversations</label>
-            <p class="toggle-sub muted small">Past <select id="saver-compactAt" class="sm"><option value="3000">3K</option><option value="6000">6K</option><option value="12000">12K</option><option value="24000">24K</option></select> tokens, older messages are replaced by a short summary written by a fast model. The last few messages are always sent in full.</p>
-            <label class="toggle"><input type="checkbox" data-sv="concise"><span></span>Short answers</label>
-            <p class="toggle-sub muted small">Asks models to skip preamble and recaps.</p>
-            <div class="toggle saver-cap">Reply length cap <select id="saver-maxOutput" class="sm"><option value="0">Off</option><option value="512">512 tokens</option><option value="1024">1,024 tokens</option><option value="2048">2,048 tokens</option><option value="4096">4,096 tokens</option></select></div>
-            <p class="toggle-sub muted small" style="margin-left:0">Used when an app doesn't set its own limit.</p>
-          </div>
-        </div>
-        <p class="muted small">Savings are estimates (about 4 characters per token), shown net of what compaction and the extra instructions cost. Reused answers are served from this PC, so they don't appear in the Ledger.</p>
+        <div class="sv-hero" id="saver-hero"></div>
+        <div class="sv-compare" id="saver-compare"></div>
+        <div class="sv-last" id="saver-last" hidden></div>
+        <div class="saver-label">On automatically</div>
+        <div class="sv-list" id="saver-auto"></div>
+        <div class="saver-label">Turn on if you want</div>
+        <div class="sv-list" id="saver-opt"></div>
+        <p class="muted small">Savings are estimates (about 4 characters per token). The headline is net: it subtracts what compaction summaries and the extra instructions cost. Reused answers are served from this PC, so they don't appear in the Ledger. Short answers and the reply cap shrink replies, which can't be measured before they're written, so they aren't counted.</p>
       </div>
       <details class="card more">
         <summary>About the "10.1 billion tokens" claim</summary>
@@ -614,6 +611,7 @@
 <script src="keys-ui.js"></script>
 <script src="tokens-ui.js"></script>
 <script src="saver-ui.js"></script>
+<script src="agents-ui.js"></script>
 <script src="app-context.js"></script>
 <script src="chat-ui.js"></script>
 <script src="context-ui.js"></script>

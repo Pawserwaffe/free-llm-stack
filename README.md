@@ -33,8 +33,9 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 | **⚖️ AI Judge** | Runs the same task through several models, has a judge model score them blind, and builds a per-task leaderboard. |
 | **🔁 Shared context** | Switch AIs mid-project. The next one picks up where the last left off, via a handoff file, a relay, MCP or the clipboard. |
 | **🔑 Dozens of sources** | Built-in providers, extra free sources and your own custom endpoints (Ollama, LM Studio, any OpenAI-compatible API). |
-| **⌨️ Coding agents** | Launch Claude Code on the free pool in any folder, or optionally Freebuff (off by default). |
-| **♻️ Token saver** | Reuses identical answers, trims whitespace and only sends app facts when needed, automatically. Optional: send repeated code once, compact long chats into a summary, short answers, reply length cap. |
+| **⌨️ Coding agents** | Install and open Claude Code, Codex CLI, OpenCode, Qwen Code or Aider on the free pool, side by side in any folder. They share the project handoff. Freebuff is optional (off by default). |
+| **🧩 Plugins (MCP)** | Turn on tools every agent gets: shared context, files, memory, step-by-step thinking, library docs, a browser, or your own MCP server. Passed in at launch, so the agents' own settings are never changed. |
+| **♻️ Token saver** | Reuses identical answers, trims whitespace and only sends app facts when needed, automatically. Optional: send repeated code once, compact long chats into a summary, a history limit, short answers, reply length cap. Each feature explains how it works and shows what it saved, with a before/after total and the last compaction. |
 | **🧾 Every request saved locally** | Provider, model, tokens, speed and cost ($0.00) for each call, with CSV export. |
 
 <table>
@@ -64,7 +65,7 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 2. Run it. The installer is unsigned, so SmartScreen warns on first run: choose **More info → Run anyway**.
 3. Add a few free provider keys under **Providers & keys**, then start chatting.
 
-It's self-contained: it bundles its own Node runtime, the gateway engine and the optional Freebuff launcher. Claude Code is the only thing it uses from your PC. Your data lives in `%APPDATA%\Free LLM Stack`.
+It's self-contained: it bundles its own Node runtime, the gateway engine and the optional Freebuff launcher. Coding agents and plugins are installed from inside the app when you want them (they need Node.js; Aider needs Python). Your data lives in `%APPDATA%\Free LLM Stack`.
 
 ## The promise, and how you can check it
 
@@ -92,7 +93,7 @@ It's self-contained: it bundles its own Node runtime, the gateway engine and the
 | Page | What it does |
 |---|---|
 | Chat (home) | Chat with any free model: saved history, markdown, copy and regenerate |
-| Coding agents | Launch Claude Code (free pool) in any folder, or optional Freebuff |
+| Coding agents | Install and open Claude Code, Codex CLI, OpenCode, Qwen Code and Aider on the free pool; MCP plugins for all of them; optional Freebuff |
 | Shared context | Per-project memory shared by every AI: activity log, handoff briefing, four ways to connect any AI |
 | Models | Every free model ranked from most to least powerful, with side-by-side comparison |
 | AI Judge | Same task through several models, blind-scored by a judge model; per-task leaderboard |

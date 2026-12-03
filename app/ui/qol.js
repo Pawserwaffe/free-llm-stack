@@ -34,7 +34,7 @@
     { t: 'Restart gateway', k: 'Gateway', run: () => S.restart() },
     { t: 'Stop gateway', k: 'Gateway', run: () => S.stop() },
     { t: window.stackFreebuff?.on() ? 'Open Freebuff in a folder…' : 'Turn on Freebuff (optional)…', k: 'Agent', run: () => $('#btn-freebuff').click() },
-    { t: 'Open Claude Code (free pool) in a folder…', k: 'Agent', run: () => $('#btn-claude').click() },
+    ...['claude:Claude Code', 'codex:Codex CLI', 'opencode:OpenCode', 'qwen:Qwen Code', 'aider:Aider'].map(x => { const [id, n] = x.split(':'); return { t: `Open ${n} (free pool) in a folder…`, k: 'Agent', run: () => window.stackAgents?.launch(id) }; }),
     { t: 'New chat', k: 'Chat', run: () => window.stackChat?.newChat() },
     { t: 'Check all provider keys', k: 'Keys', run: async () => { page('providers'); setTimeout(() => $('#prov-checkall')?.click(), 600); } },
     { t: 'Copy gateway endpoint (http://localhost:3001/v1)', k: 'Copy', run: () => { S.copy('http://localhost:3001/v1'); toast('Endpoint copied'); } },

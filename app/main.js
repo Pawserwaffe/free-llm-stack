@@ -486,29 +486,8 @@ ipcMain.handle('launch:freebuff', async () => {
   openTerminal(folder, 'Freebuff', {}, cmd);
   return { ok: true, folder };
 });
-ipcMain.handle('launch:claude', async () => {
-  const key = await getUnifiedKey();
-  if (!key) return { ok: false, reason: 'nokey' };
-  if (state !== 'running' && state !== 'external') return { ok: false, reason: 'gateway' };
-  if (!(await which('claude'))) return { ok: false, reason: 'Claude Code is not installed (the `claude` command was not found).' };
-  const folder = await pickFolder(); if (!folder) return { ok: false };
-  await prepareFolder(folder, 'Claude Code (free pool)');
-  // Smart usage: the main model (planning, coding) goes to the strongest
-  // models; Claude Code's small/background model (titles, summaries, quick
-  // checks, Explore subagents) goes to fast, cheap ones.
-  openTerminal(folder, 'Claude Code (free pool)', {
-    ANTHROPIC_API_KEY: null,
-    ANTHROPIC_BASE_URL: BASE,
-    ANTHROPIC_AUTH_TOKEN: key,
-    ANTHROPIC_MODEL: settings.claudeMain,
-    ANTHROPIC_DEFAULT_OPUS_MODEL: settings.claudeMain,
-    ANTHROPIC_DEFAULT_SONNET_MODEL: settings.claudeMain,
-    ANTHROPIC_DEFAULT_HAIKU_MODEL: settings.claudeFast,
-    CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: '1',
-    CLAUDE_CODE_AUTO_MODE_SERVER: '0',
-  }, 'claude');
-  return { ok: true, folder };
-});
+// Claude Code and the other coding agents launch through agents.js.
+ipcMain.handle('launch:claude', () => agents.launch('claude'));
 
 // ---------- chat history (local only) ----------
 const chatsFile = () => path.join(app.getPath('userData'), 'chats.json');
@@ -638,6 +617,24 @@ async function mcpCommand() {
   const nodeCmd = PACKAGED ? NODE : (await which('node')) || 'node';
   return { command: nodeCmd, args: [MCP_SCRIPT, ctxStore()] };
 }
+
+// ---------- coding agents and MCP plugins ----------
+const { createAgents } = require('./agents');
+const agents = createAgents({
+  userData: app.getPath('userData'), BASE, getKey: getUnifiedKey, getSettings: () => settings, saveSettings,
+  openTerminal, pickFolder, prepareFolder, log,
+  mcpCommand, nodeCmd: async () => (PACKAGED ? NODE : (await which('node')) || 'node'),
+  gatewayUp: () => state === 'running' || state === 'external',
+});
+ipcMain.handle('agents:list', () => agents.list());
+ipcMain.handle('agents:install', (_e, id) => agents.install(id));
+ipcMain.handle('agents:launch', (_e, id) => agents.launch(id));
+ipcMain.handle('plugins:list', () => agents.pluginList());
+ipcMain.handle('plugins:set', (_e, id, on) => agents.pluginSet(id, !!on));
+ipcMain.handle('plugins:install', (_e, id) => agents.pluginInstall(id));
+ipcMain.handle('plugins:uninstall', (_e, id) => agents.pluginInstall(id, true));
+ipcMain.handle('plugins:addCustom', (_e, name, cmd) => agents.pluginAddCustom(name, cmd));
+ipcMain.handle('plugins:removeCustom', (_e, id) => agents.pluginRemoveCustom(id));
 
 ipcMain.handle('ctx:list', () => ({ workspaces: ctx.listWorkspaces(), active: ctx.activeId(), relayPort: RELAY_PORT }));
 ipcMain.handle('ctx:get', (_e, id) => {

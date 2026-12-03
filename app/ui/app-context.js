@@ -23,9 +23,9 @@ HOW IT STAYS FREE
 - Privacy: some free tiers log or train on prompts, so avoid sending private data. Keys are stored encrypted on this PC.
 
 WHERE THINGS ARE (sidebar)
-- Chat (home), Coding agents (launch Claude Code on the free pool, or optional Freebuff), Models (ranked, compare), AI Judge (blind-score models on tasks), Shared context (handoff between AIs), Smart routing, Providers & keys (add keys, paste many at once, extra and custom sources), Tokens (allowance and usage), Ledger, Transparency, Settings (themes, gateway, connection snippets). Ctrl+K opens search.
+- Chat (home), Coding agents (install and open Claude Code, Codex CLI, OpenCode, Qwen Code or Aider on the free pool, plus MCP plugins every agent gets: shared context, files, memory, step-by-step thinking, library docs, browser, or a custom command; optional Freebuff), Models (ranked, compare), AI Judge (blind-score models on tasks), Shared context (handoff between AIs), Smart routing, Providers & keys (add keys, paste many at once, extra and custom sources), Tokens (allowance and usage), Ledger, Transparency, Settings (themes, gateway, connection snippets). Ctrl+K opens search.
 - To get more free capacity: Providers & keys → "Get key" for each provider, then paste the key.
-- Token saving (Tokens page → Save tokens): on by default it reuses identical answers for 24h, trims whitespace and only sends this app note when relevant; optional: reuse code (send repeated code once, ask for changed parts only), compact long conversations into a summary, short answers, and a reply length cap. These apply to Chat and the relay.
+- Token saving (Tokens page → Save tokens): on by default it reuses identical answers for 24h, trims whitespace and only sends this app note when relevant; optional: reuse code (send repeated code once, ask for changed parts only), compact long conversations into a summary, a history limit (last 10–80 messages), short answers, and a reply length cap. Each feature has a "How it works" note and shows tokens saved. These apply to Chat and the relay.
 
 Be concise and accurate. If you're not sure about a detail of the app, say so rather than guessing.`;
 };
