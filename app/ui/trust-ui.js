@@ -112,7 +112,7 @@
       return ms.length ? { p, maxIn: Math.max(...ms.map(m => m.paidIn)), maxOut: Math.max(...ms.map(m => m.paidOut)) } : null;
     }).filter(Boolean);
     const checks = [
-      { ok: true, t: 'This app never charges you', d: 'Free and open source (MIT). There is no paid plan, account or checkout anywhere in it.' },
+      { ok: true, t: 'This app never charges you', d: 'Free and open source (MIT). There is no paid plan or checkout anywhere in it, and the optional account is free.' },
       { ok: true, t: 'Only free-tier routes are used', d: `The engine's catalog lists only free-tier routes and recurring free credits (${models.filter(m => m.enabled).length} enabled right now). Paid-only models are never added.` },
       { ok: errs.length === 0, t: errs.length ? `${errs.length} request${errs.length > 1 ? 's' : ''} hit a payment or credit limit (last 30 days)` : 'No request hit a payment or credit limit (last 30 days)',
         d: errs.length ? `Providers involved: ${[...new Set(errs.map(e => nameOf(e.platform)))].join(', ')}. The gateway fails over to other free routes when this happens.` : 'Checked against the ledger.' },
@@ -130,7 +130,7 @@
     const promises = [
       { t: '100% free', d: 'No paid plan, no paid routes, no checkout. The only optional spend we ever mention (OpenRouter\'s top-up) is labelled as not free.', ok: true },
       { t: 'No ads, no profit', d: 'Free LLM Stack shows no ads and earns nothing. Optional Freebuff is ad-supported by Freebuff itself; we only launch it and get nothing from its ads.', ok: true },
-      { t: 'No telemetry', d: 'The app sends no analytics, usage pings or crash reports. There is no account and nothing to sign in to.', ok: true },
+      { t: 'No telemetry', d: 'The app sends no analytics, usage pings or crash reports. Signing in is optional and only used for end-to-end encrypted sync.', ok: true },
       { t: 'Every request saved locally', d: `${total} request${total === 1 ? '' : 's'} saved on this PC so far, all visible in the Ledger and exportable as CSV.`, ok: true, go: 'ledger' },
       { t: 'Keys stay on this PC', d: 'Provider keys are stored encrypted (AES-256-GCM) in the local gateway database. The gateway and relay listen only on this PC.', ok: true },
       { t: 'You see what leaves', d: 'Every outside destination is listed below, with exactly what is sent and how to turn it off.', ok: true },

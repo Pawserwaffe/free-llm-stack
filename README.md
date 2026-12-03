@@ -34,6 +34,7 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 | **🔁 Shared context** | Switch AIs mid-project. The next one picks up where the last left off, via a handoff file, a relay, MCP or the clipboard. |
 | **🔑 Dozens of sources** | Built-in providers, extra free sources and your own custom endpoints (Ollama, LM Studio, any OpenAI-compatible API). |
 | **⌨️ Coding agents** | Install and open Claude Code, Codex CLI, OpenCode, Qwen Code or Aider on the free pool, side by side in any folder. They share the project handoff. Freebuff is optional (off by default). |
+| **🔄 Optional sync** | Sign in with GitHub, Google or email to carry chats, preferences, project handoffs and AI Judge results to another PC. End-to-end encrypted with a passphrase only you know; keys never sync. |
 | **🧩 Plugins (MCP)** | Turn on tools every agent gets: shared context, files, memory, step-by-step thinking, library docs, a browser, or your own MCP server. Passed in at launch, so the agents' own settings are never changed. |
 | **♻️ Token saver** | Reuses identical answers, trims whitespace and only sends app facts when needed, automatically. Optional: send repeated code once, compact long chats into a summary, a history limit, short answers, reply length cap. Each feature explains how it works and shows what it saved, with a before/after total and the last compaction. |
 | **🧾 Every request saved locally** | Provider, model, tokens, speed and cost ($0.00) for each call, with CSV export. |
@@ -67,6 +68,10 @@ A Windows desktop app that pools the free tiers of dozens of model providers int
 
 It's self-contained: it bundles its own Node runtime, the gateway engine and the optional Freebuff launcher. Coding agents and plugins are installed from inside the app when you want them (they need Node.js; Aider needs Python). Your data lives in `%APPDATA%\Free LLM Stack`.
 
+## Optional accounts and sync
+
+Accounts are off until you sign in on the **Account** page, with GitHub, Google or an emailed code. Only chats, preferences, shared-context handoffs and AI Judge results sync, and only after they're encrypted on your PC with a passphrase that never leaves it. API keys, request logs and project files never sync. Sign out any time; **Delete my account** removes everything from the server. Setting up the account server: [docs/accounts-setup.md](docs/accounts-setup.md).
+
 ## The promise, and how you can check it
 
 | Promise | Where to verify it |
@@ -75,7 +80,7 @@ It's self-contained: it bundles its own Node runtime, the gateway engine and the
 | Every request saved locally | Ledger: provider, model, app, tokens, speed, result and cost ($0.00) for each call; CSV export |
 | Everything that leaves your PC is listed | Transparency → What leaves your PC: every outside destination, what is sent, and how to turn it off |
 | No ads, no profit | Free LLM Stack shows no ads and earns nothing |
-| No telemetry | The app has no analytics, tracking or account |
+| No telemetry | The app has no analytics or tracking. An account is optional and only used for encrypted sync |
 | Keys stay local | Stored encrypted (AES-256-GCM) in the local gateway database; the gateway and relay listen on this PC only |
 | Open source | Transparency → licenses for every component |
 

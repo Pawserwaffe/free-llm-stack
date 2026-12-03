@@ -169,6 +169,7 @@ $('#cc-main').onchange = e => { S.setSettings({ claudeMain: e.target.value }); s
 $('#cc-fast').onchange = e => { S.setSettings({ claudeFast: e.target.value }); settings.claudeFast = e.target.value; toast('Background model saved', 'good'); };
 
 // ---------- settings ----------
+window.reloadSettings = () => loadSettings();
 async function loadSettings() {
   settings = await S.getSettings();
   hasKey = settings.hasKey;

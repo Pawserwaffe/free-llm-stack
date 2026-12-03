@@ -27,6 +27,8 @@
       "context.js",
       "saver.js",
       "agents.js",
+      "sync.js",
+      "sync.config.json",
       "ui/**",
       "assets/**",
       "tools/**",

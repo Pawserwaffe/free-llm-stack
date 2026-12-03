@@ -215,7 +215,7 @@
   $('#suggests').querySelectorAll('button').forEach(b => b.onclick = () => send(b.textContent));
   S.onState(s => { syncSend(); if (s.state === 'running' || s.state === 'external') loadModels(); });
 
-  window.stackChat = { newChat };
+  window.stackChat = { newChat, refreshList: renderList };
   place(); renderList(); syncSend();
   // The gateway may already be up before this script loads.
   S.status().then(s => setTimeout(() => { syncSend(); if (['running', 'external'].includes(s.state)) loadModels(); }, 400));

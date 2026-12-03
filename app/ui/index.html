@@ -15,6 +15,7 @@
 <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0z"/><path d="M19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></symbol>
 <symbol id="i-relay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12.5"/><path d="m13.5 5 3 3-3 3"/><path d="M20 16H7.5"/><path d="m10.5 13-3 3 3 3"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8.5-8.5"/><path d="m16.5 7 2.5 2.5"/><path d="m14 9.5 2 2"/></symbol>
 <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17.5a8 8 0 1 1 15 0"/><path d="m12 15 3.5-5"/><circle cx="12" cy="15.5" r="1.2"/></symbol>
 <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5"/><path d="M12.5 15h4.5"/></symbol>
@@ -71,6 +72,7 @@
     <div class="sidebar-foot">
       <div class="status-row" data-goto="settings"><span class="dot"></span>Gateway<b id="sys-gw">offline</b></div>
       <span id="mode-chip" hidden></span>
+    <button class="nav" data-page="account"><svg class="ico"><use href="#i-user"/></svg>Account <span class="nav-sync" id="nav-sync"></span></button>
     <button class="nav" data-page="settings"><svg class="ico"><use href="#i-sliders"/></svg>Settings</button>
       <div class="ver" id="ver"></div>
     </div>
@@ -464,6 +466,46 @@
     </section>
 
     <!-- SETTINGS -->
+    <!-- ACCOUNT -->
+    <section class="page" id="page-account">
+      <h1>Account</h1>
+      <p class="sub">Optional. Sign in to carry your chats and preferences to another PC. Everything is encrypted on this PC before it leaves, with a passphrase only you know.</p>
+      <div class="card acct-main" id="acct-main"><div class="muted small">Loading…</div></div>
+      <div class="judge-grid">
+        <div class="card">
+          <h3>What syncs</h3>
+          <ul class="acct-list yes">
+            <li><b>Chat history</b>: every saved chat</li>
+            <li><b>Preferences</b>: theme, routing, agent models, token saver and plugin choices</li>
+            <li><b>Shared context</b>: project handoffs, matched by folder name</li>
+            <li><b>AI Judge results</b></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>What never syncs</h3>
+          <ul class="acct-list no">
+            <li>Provider API keys and the unified gateway key</li>
+            <li>Request logs, the Ledger and usage statistics</li>
+            <li>Saved answers in the token saver cache</li>
+            <li>Files in your project folders</li>
+          </ul>
+          <p class="muted small">The server sees only encrypted blobs, how many there are, and when they change. It can't read them, or tell which chat is which.</p>
+        </div>
+      </div>
+      <details class="card more" id="acct-adv">
+        <summary>Use your own Supabase project</summary>
+        <div class="explain">
+          <p class="muted small">Store your account and synced data in a Supabase project you control. Setup steps: <a href="#" id="acct-guide">docs/accounts-setup.md</a>. Changing this signs you out.</p>
+          <div class="acct-form">
+            <input type="text" id="acct-url" placeholder="https://your-project.supabase.co" spellcheck="false">
+            <input type="text" id="acct-anon" placeholder="anon public key" spellcheck="false">
+            <button class="primary sm" id="acct-save">Save</button>
+            <button class="ghost sm" id="acct-reset">Use the built-in project</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
     <section class="page" id="page-settings">
       <h1>Settings</h1>
       <div class="card gateway">
@@ -612,6 +654,7 @@
 <script src="tokens-ui.js"></script>
 <script src="saver-ui.js"></script>
 <script src="agents-ui.js"></script>
+<script src="account-ui.js"></script>
 <script src="app-context.js"></script>
 <script src="chat-ui.js"></script>
 <script src="context-ui.js"></script>

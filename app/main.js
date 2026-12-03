@@ -450,7 +450,7 @@ ipcMain.handle('settings:set', (_e, patch) => {
   for (const k of ['autoStartGateway', 'closeToTray']) if (k in patch) settings[k] = !!patch[k];
   for (const k of ['claudeMain', 'claudeFast']) if (typeof patch[k] === 'string' && patch[k].trim()) settings[k] = patch[k].trim();
   if ('openAtLogin' in patch) app.setLoginItemSettings({ openAtLogin: !!patch.openAtLogin, args: ['--hidden'] });
-  saveSettings(settings);
+  saveSettings(settings); scheduleSync();
 });
 ipcMain.handle('routing:set', async (_e, { routing, keyStrategy }) => {
   const okR = ['decision', 'smartest', 'balanced', 'fastest', 'reliable'];
@@ -499,9 +499,9 @@ ipcMain.handle('chats:save', (_e, chat) => {
   if (!chat?.id || !Array.isArray(chat.messages)) return false;
   const list = loadChats().filter(c => c.id !== chat.id);
   list.push({ id: String(chat.id), title: String(chat.title || 'New chat').slice(0, 120), updated: Date.now(), model: chat.model, messages: chat.messages.slice(-200) });
-  saveChats(list); return true;
+  saveChats(list); scheduleSync(); return true;
 });
-ipcMain.handle('chats:delete', (_e, id) => { saveChats(loadChats().filter(c => c.id !== id)); return true; });
+ipcMain.handle('chats:delete', (_e, id) => { saveChats(loadChats().filter(c => c.id !== id)); scheduleSync(); return true; });
 
 // ---------- theme ----------
 const CHROME = {
@@ -517,6 +517,7 @@ function applyChrome(effective) {
   }
 }
 ipcMain.handle('theme:set', (_e, { mode, effective }) => {
+  scheduleSync();
   if (['dark', 'light', 'system', 'hacker'].includes(mode)) { settings.theme = mode; settings.themeEffective = effective; saveSettings(settings); }
   applyChrome(effective);
 });
@@ -544,7 +545,7 @@ ipcMain.handle('trust:export', async () => {
     filters: [{ name: 'JSON', extensions: ['json'] }],
   });
   if (r.canceled || !r.filePath) return { ok: false };
-  const { encKey, ...safeSettings } = settings;          // never export the saved key
+  const { encKey, syncSession, syncKey, ...safeSettings } = settings;   // never export saved secrets
   let requests = [];
   try { requests = (await gatewayApi('GET', '/api/analytics/requests?range=all&limit=500')).rows; } catch {}
   const context = ctx.listWorkspaces().map(w => ({ workspace: w, handoff: ctx.readHandoff(w.id), events: ctx.readEvents(w.id, { limit: 100000 }) }));
@@ -558,7 +559,7 @@ ipcMain.handle('trust:wipe', async () => {
   const r = await dialog.showMessageBox(win, {
     type: 'warning', title: 'Delete local history',
     message: 'Delete your local history?',
-    detail: 'This permanently deletes the AI Judge results and every Shared context log and handoff stored by this app. Project files you allowed it to write (.ai-context, the marked sections in AGENTS.md / CLAUDE.md) are removed too. Provider keys, settings and the gateway\'s own request statistics are kept. This cannot be undone.',
+    detail: 'This permanently deletes the AI Judge results and every Shared context log and handoff stored by this app. Project files you allowed it to write (.ai-context, the marked sections in AGENTS.md / CLAUDE.md) are removed too. Provider keys, settings and the gateway\'s own request statistics are kept. This cannot be undone.' + (sync?.status().signedIn ? ' You are signed in to sync, so the synced copies are deleted from your account and your other PCs too.' : ''),
     buttons: ['Delete history', 'Cancel'], defaultId: 1, cancelId: 1,
   });
   if (r.response !== 0) return { ok: false };
@@ -566,8 +567,9 @@ ipcMain.handle('trust:wipe', async () => {
   fs.rmSync(path.join(app.getPath('userData'), 'context'), { recursive: true, force: true });
   fs.rmSync(judgeFile(), { force: true });
   fs.rmSync(chatsFile(), { force: true });
+  fs.rmSync(pendingCtxFile(), { force: true });
   ctx = createContext({ storeDir: ctxStore(), gatewayBase: BASE, getKey: getUnifiedKey, log, saver, onChange: id => send('context:changed', id) });
-  log('Local history deleted.');
+  log('Local history deleted.'); scheduleSync(0);
   return { ok: true };
 });
 ipcMain.handle('open:path', (_e, p) => { if (typeof p === 'string' && p.startsWith(app.getPath('userData'))) shell.openPath(p); });
@@ -576,7 +578,7 @@ ipcMain.handle('open:path', (_e, p) => { if (typeof p === 'string' && p.startsWi
 const { createSaver } = require('./saver');
 let saver = null;
 ipcMain.handle('saver:get', () => ({ config: saver.config(), stats: saver.stats() }));
-ipcMain.handle('saver:set', (_e, patch) => saver.setConfig(patch || {}));
+ipcMain.handle('saver:set', (_e, patch) => { const r = saver.setConfig(patch || {}); scheduleSync(); return r; });
 ipcMain.handle('saver:clearCache', () => { saver.clearCache(); return true; });
 ipcMain.handle('saver:resetStats', () => { saver.resetStats(); return true; });
 
@@ -592,6 +594,7 @@ const ctxStore = () => path.join(app.getPath('userData'), 'context');
 // activity, and record the launch.
 async function prepareFolder(folder, agent) {
   const ws = ctx.ensureWorkspace(folder);
+  applySyncedHandoff(ws);
   ctx.setActive(ws.id);
   if (ws.writeFiles === null) {
     const r = await dialog.showMessageBox(win, {
@@ -630,7 +633,7 @@ ipcMain.handle('agents:list', () => agents.list());
 ipcMain.handle('agents:install', (_e, id) => agents.install(id));
 ipcMain.handle('agents:launch', (_e, id) => agents.launch(id));
 ipcMain.handle('plugins:list', () => agents.pluginList());
-ipcMain.handle('plugins:set', (_e, id, on) => agents.pluginSet(id, !!on));
+ipcMain.handle('plugins:set', (_e, id, on) => { scheduleSync(); return agents.pluginSet(id, !!on); });
 ipcMain.handle('plugins:install', (_e, id) => agents.pluginInstall(id));
 ipcMain.handle('plugins:uninstall', (_e, id) => agents.pluginInstall(id, true));
 ipcMain.handle('plugins:addCustom', (_e, name, cmd) => agents.pluginAddCustom(name, cmd));
@@ -676,11 +679,82 @@ ipcMain.handle('ctx:connectClaude', async () => {
   return r.err ? { ok: false, error: r.out || r.err.message } : { ok: true, output: r.out };
 });
 
+// ---------- accounts and sync ----------
+// Only chats, preferences, shared-context handoffs and AI Judge results are
+// synced, end-to-end encrypted. Keys never leave this PC.
+const { createSync } = require('./sync');
+let sync = null, syncTimer = null;
+function scheduleSync(ms = 15000) {
+  if (!sync) return;
+  const s = sync.status(); if (!s.signedIn || !s.unlocked) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(() => sync.syncNow(), ms);
+}
+const PREF_KEYS = ['theme', 'routing', 'keyStrategy', 'claudeMain', 'claudeFast', 'plugins'];
+const SAVER_KEYS = ['cache', 'trim', 'smartContext', 'reuseCode', 'compact', 'compactAt', 'concise', 'maxOutput', 'historyLimit'];
+const pendingCtxFile = () => path.join(app.getPath('userData'), 'sync-context.json');
+const readPendingCtx = () => { try { return JSON.parse(fs.readFileSync(pendingCtxFile(), 'utf8')); } catch { return {}; } };
+const ctxKey = ws => ws.folder ? path.basename(ws.folder).toLowerCase() : 'general';
+const handoffFile = ws => path.join(ctxStore(), ws.id, 'handoff.md');
+// A handoff synced from another PC waits here until a folder of that name is opened.
+function applySyncedHandoff(ws) {
+  const p = readPendingCtx()[ctxKey(ws)];
+  if (!p?.handoff || ctx.readHandoff(ws.id)) return;
+  fs.writeFileSync(handoffFile(ws), p.handoff);
+}
+const syncAdapters = [
+  { kind: 'chats',
+    list: () => new Map(loadChats().map(c => [c.id, c])),
+    apply: (id, data) => { const list = loadChats().filter(c => c.id !== id); if (data) list.push(data); list.sort((a, b) => a.updated - b.updated); saveChats(list); } },
+  { kind: 'judge',
+    list: () => new Map(loadRuns().filter(r => r.id).map(r => [r.id, r])),
+    apply: (id, data) => { const runs = loadRuns().filter(r => r.id !== id); if (data) runs.push(data); runs.sort((a, b) => (a.ts || 0) - (b.ts || 0)); saveRuns(runs, true); } },
+  { kind: 'prefs',
+    list: () => {
+      const cfg = saver.config();
+      return new Map([['prefs', { ...Object.fromEntries(PREF_KEYS.filter(k => settings[k] !== undefined).map(k => [k, settings[k]])), saver: Object.fromEntries(SAVER_KEYS.map(k => [k, cfg[k]])) }]]);
+    },
+    apply: (_id, data) => {
+      if (!data) return;
+      const routingChanged = (data.routing && data.routing !== settings.routing) || (data.keyStrategy && data.keyStrategy !== settings.keyStrategy);
+      for (const k of PREF_KEYS) if (data[k] !== undefined) settings[k] = data[k];
+      saveSettings(settings);
+      if (data.saver) saver.setConfig(data.saver);
+      if (routingChanged) { ensureGatewayFiles(); if (gateway) restartGateway(); }
+    } },
+  { kind: 'context',
+    list: () => {
+      const m = new Map(Object.entries(readPendingCtx()));
+      for (const ws of ctx.listWorkspaces()) { const h = ctx.readHandoff(ws.id); if (h) m.set(ctxKey(ws), { name: ws.name, handoff: h }); }
+      return m;
+    },
+    apply: (key, data) => {
+      const pend = readPendingCtx();
+      if (data) pend[key] = data; else delete pend[key];
+      fs.writeFileSync(pendingCtxFile(), JSON.stringify(pend));
+      if (!data) return;
+      for (const ws of ctx.listWorkspaces().filter(w => ctxKey(w) === key)) {
+        fs.writeFileSync(handoffFile(ws), data.handoff);
+        if (ws.writeFiles) { try { ctx.writeProjectFiles(ws.id); } catch {} }
+      }
+    } },
+];
+ipcMain.handle('sync:status', () => sync.status());
+ipcMain.handle('sync:signIn', (_e, provider) => sync.signInWith(provider));
+ipcMain.handle('sync:cancel', () => sync.cancelSignIn());
+ipcMain.handle('sync:emailStart', (_e, email) => sync.emailStart(email));
+ipcMain.handle('sync:emailVerify', (_e, email, code) => sync.emailVerify(email, code));
+ipcMain.handle('sync:hasPassphrase', () => sync.hasPassphrase());
+ipcMain.handle('sync:unlock', async (_e, pass) => { const r = await sync.unlock(pass); if (r.ok) sync.syncNow(); return r; });
+ipcMain.handle('sync:now', () => sync.syncNow());
+ipcMain.handle('sync:signOut', () => sync.signOut());
+ipcMain.handle('sync:deleteAccount', () => sync.deleteAccount());
+ipcMain.handle('sync:setProject', (_e, url, anon) => sync.setProject(url, anon));
+
 // ---------- AI judge ----------
 const judge = require('./judge');
 const judgeFile = () => path.join(app.getPath('userData'), 'judge-results.json');
 function loadRuns() { try { return JSON.parse(fs.readFileSync(judgeFile(), 'utf8')); } catch { return []; } }
-function saveRuns(runs) { fs.writeFileSync(judgeFile(), JSON.stringify(runs.slice(-500), null, 1)); }
+function saveRuns(runs, fromSync = false) { fs.writeFileSync(judgeFile(), JSON.stringify(runs.slice(-500), null, 1)); if (!fromSync) scheduleSync(); }
 let judgeCancel = false;
 let judgeBusy = false;
 
@@ -747,6 +821,13 @@ app.whenReady().then(async () => {
     onChange: id => send('context:changed', id),
   });
   ctx.startRelay(RELAY_PORT);
+  sync = createSync({
+    userData: app.getPath('userData'), configFile: path.join(__dirname, 'sync.config.json'),
+    getSettings: () => settings, saveSettings, safeStorage, openExternal: url => shell.openExternal(url),
+    adapters: syncAdapters, log, onEvent: ev => send('sync:event', ev),
+  });
+  setTimeout(() => scheduleSync(0), 8000);
+  setInterval(() => scheduleSync(0), 5 * 60000);
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png')));
   tray.on('click', showWindow);
   refreshTray();
