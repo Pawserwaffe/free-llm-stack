@@ -48,6 +48,14 @@
         ]
       },
       {
+        "from": "../docs/support.json",
+        "to": "support/support.json"
+      },
+      {
+        "from": "../docs/img/support",
+        "to": "support/img"
+      },
+      {
         "from": "../LICENSE",
         "to": "LICENSE.txt"
       },

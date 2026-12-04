@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('stack', {
   stop: () => invoke('gateway:stop'),
   restart: () => invoke('gateway:restart'),
   openExternal: url => invoke('open:external', url),
+  supportGet: () => invoke('support:get'),
   openFolder: () => invoke('open:folder'),
   copy: text => invoke('copy', text),
   getSettings: () => invoke('settings:get'),

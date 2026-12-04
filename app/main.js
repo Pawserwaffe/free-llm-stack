@@ -425,6 +425,24 @@ ipcMain.handle('open:external', (_e, url) => { if (/^https?:\/\//.test(url)) she
 ipcMain.handle('open:folder', () => shell.openPath(app.getPath('userData')));
 ipcMain.handle('copy', (_e, text) => clipboard.writeText(String(text)));
 ipcMain.handle('models:list', () => listModels());
+// Donation options for the Support page: docs/support.json and its QR images,
+// bundled into the installer. Only filled-in entries are returned.
+ipcMain.handle('support:get', () => {
+  const dir = PACKAGED ? path.join(RES, 'support') : path.join(DEV_ROOT, 'docs');
+  const imgDir = PACKAGED ? path.join(RES, 'support', 'img') : path.join(DEV_ROOT, 'docs', 'img', 'support');
+  let cfg = {};
+  try { cfg = JSON.parse(fs.readFileSync(path.join(dir, 'support.json'), 'utf8')); } catch { return { links: [], wallets: [] }; }
+  const image = p => {
+    if (!p || /^https?:/i.test(p)) return '';
+    try { const ext = path.extname(p).slice(1).toLowerCase(); const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : ext === 'svg' ? 'image/svg+xml' : ext === 'webp' ? 'image/webp' : 'image/png';
+    return `data:${mime};base64,` + fs.readFileSync(path.join(imgDir, path.basename(p))).toString('base64'); } catch { return ''; }
+  };
+  return {
+    goal: String(cfg.goal || ''),
+    links: (cfg.links || []).filter(l => /^https:\/\//i.test(l.url || '')).map(l => ({ name: l.name, note: l.note || '', url: l.url })),
+    wallets: (cfg.wallets || []).filter(w => (w.address || '').trim()).map(w => ({ name: w.name, symbol: w.symbol || '', network: w.network || '', address: w.address.trim(), qr: image(w.image) })),
+  };
+});
 ipcMain.handle('auth:status', async () => {
   const r = await httpGet('/api/auth/status');
   try { return r ? JSON.parse(r.body) : null; } catch { return null; }

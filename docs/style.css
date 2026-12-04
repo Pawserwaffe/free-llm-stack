@@ -125,3 +125,4 @@ a.sp-card:hover { text-decoration: none; border-color: var(--acc); }
 .sp-card code { margin-top: 6px; font-size: 12.5px; word-break: break-all; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,.14); }
 .sp-copy { margin-top: 6px; align-self: flex-start; font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--edge); background: var(--glass-strong); color: var(--text); cursor: pointer; }
 .legal .small { font-size: 14px; }
+#sp-wallets { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
