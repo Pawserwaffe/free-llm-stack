@@ -15,6 +15,7 @@
 <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0z"/><path d="M19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></symbol>
 <symbol id="i-relay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12.5"/><path d="m13.5 5 3 3-3 3"/><path d="M20 16H7.5"/><path d="m10.5 13-3 3 3 3"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4"/><path d="m11 12.5 8.5-8.5"/><path d="m16.5 7 2.5 2.5"/><path d="m14 9.5 2 2"/></symbol>
 <symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17.5a8 8 0 1 1 15 0"/><path d="m12 15 3.5-5"/><circle cx="12" cy="15.5" r="1.2"/></symbol>
@@ -72,6 +73,7 @@
     <div class="sidebar-foot">
       <div class="status-row" data-goto="settings"><span class="dot"></span>Gateway<b id="sys-gw">offline</b></div>
       <span id="mode-chip" hidden></span>
+    <button class="nav" data-page="support"><svg class="ico"><use href="#i-heart"/></svg>Support</button>
     <button class="nav" data-page="account"><svg class="ico"><use href="#i-user"/></svg>Account <span class="nav-sync" id="nav-sync"></span></button>
     <button class="nav" data-page="settings"><svg class="ico"><use href="#i-sliders"/></svg>Settings</button>
       <div class="ver" id="ver"></div>
@@ -467,6 +469,48 @@
 
     <!-- SETTINGS -->
     <!-- ACCOUNT -->
+    <section class="page" id="page-support">
+      <h1>Support the project</h1>
+      <p class="sub">Optional. Free LLM Stack stays free for everyone, with every feature, whether you donate or not.</p>
+      <div class="card sup-cta">
+        <div>
+          <h3>Keep it free, for everyone</h3>
+          <p class="muted">If the app saves you money or time, a donation helps keep it maintained and growing. Donations are gifts: they don't unlock features, support or priority.</p>
+        </div>
+        <div class="sup-btns">
+          <button class="primary" data-ext="https://pawserwaffe.github.io/free-llm-stack/support.html"><svg class="i"><use href="#i-heart"/></svg>Ways to support</button>
+          <button class="ghost" data-ext="https://github.com/Pawserwaffe/free-llm-stack">Star on GitHub</button>
+        </div>
+      </div>
+      <h2 class="sup-h">What donations go towards</h2>
+      <div class="promise-grid">
+        <div class="promise-card"><span class="pc-mark"><svg class="i"><use href="#i-shield"/></svg></span><b>A code-signing certificate</b><p>So Windows stops showing a SmartScreen warning when you install. Certificates cost money every year, and it's the biggest single expense.</p></div>
+        <div class="promise-card"><span class="pc-mark"><svg class="i"><use href="#i-relay"/></svg></span><b>Hosting for the optional sync</b><p>Sync runs on a free hosting tier today. If enough people use it, it'll need a paid plan to stay fast and reliable.</p></div>
+        <div class="promise-card"><span class="pc-mark"><svg class="i"><use href="#i-layers"/></svg></span><b>Keeping up with providers</b><p>Free tiers, limits and models change constantly. Time spent tracking them keeps your routing working and the model list current.</p></div>
+        <div class="promise-card"><span class="pc-mark"><svg class="i"><use href="#i-robot"/></svg></span><b>New features</b><p>More coding agents, plugins and token savings, decided in the open on GitHub. Never a paid tier.</p></div>
+      </div>
+      <div class="judge-grid">
+        <div class="card">
+          <h3>Why it's free</h3>
+          <p class="muted">Free LLM Stack doesn't run AI models itself. It routes your requests to providers' free tiers, using keys you add, from a gateway on your own PC. There's no server paying for every prompt, so there's nothing to charge you for.</p>
+          <p class="muted">That's also why there are no ads, no paid plan and no selling of data: the app doesn't need them to exist. The code is MIT-licensed, so it stays free even if this project stopped.</p>
+        </div>
+        <div class="card">
+          <h3>Why it's transparent</h3>
+          <p class="muted">"Free" AI often costs you something you can't see, usually your data. We'd rather you check than trust us:</p>
+          <ul class="acct-list yes">
+            <li>Every request is saved on your PC in the <a href="#" data-goto="ledger">Ledger</a>, with the provider, tokens and $0.00 cost.</li>
+            <li>The <a href="#" data-goto="trust">Transparency page</a> shows where your data goes and which providers may train on prompts.</li>
+            <li>The full source code is public on <a href="#" data-ext="https://github.com/Pawserwaffe/free-llm-stack">GitHub</a>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Other ways to help</h3>
+        <p class="muted">Star the project so others can find it, <a href="#" data-ext="https://github.com/Pawserwaffe/free-llm-stack/issues">report a bug or a broken provider</a>, or share it with someone who's paying for AI they don't need to. Donations go through the platform you choose, under its own terms; see the <a href="#" data-ext="https://pawserwaffe.github.io/free-llm-stack/privacy.html">Privacy Policy</a>.</p>
+      </div>
+    </section>
+
     <section class="page" id="page-account">
       <h1>Account</h1>
       <p class="sub">Optional. Sign in to carry your chats and preferences to another PC. Everything is encrypted on this PC before it leaves, with a passphrase only you know.</p>
@@ -564,11 +608,6 @@
         <div class="row" style="justify-content:flex-end;margin:10px 0"><button class="ghost sm" id="btn-clear">Clear</button><button class="ghost sm" id="open-folder">Open data folder</button></div>
         <pre id="log"></pre>
       </details>
-      <div class="card">
-        <h3>Support the project</h3>
-        <p class="muted">Free LLM Stack is free, with no ads or tracking, and it stays that way. If it's useful to you, you can chip in towards code signing, sync hosting and keeping up with providers. Optional, and nothing changes either way.</p>
-        <button class="ghost" data-ext="https://pawserwaffe.github.io/free-llm-stack/support.html">Ways to support <svg class="i"><use href="#i-ext"/></svg></button>
-      </div>
       <div class="card">
         <h3>About</h3>
         <p class="muted">Free LLM Stack is a transparent, 100% free LLM aggregator. It wraps <a href="#" data-ext="https://github.com/tashfeenahmed/freellmapi">FreeLLMAPI</a> (MIT), and can launch <a href="#" data-ext="https://github.com/CodebuffAI/freebuff">Freebuff</a> (MIT, optional and off by default; its ads are Freebuff's own and we earn nothing from them). Free tiers have daily and per-minute caps. They aren't unlimited, and many use your prompts for training, so keep private work off them.</p>
