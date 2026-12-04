@@ -72,6 +72,8 @@ It's self-contained: it bundles its own Node runtime, the gateway engine and the
 
 Accounts are off until you sign in on the **Account** page, with GitHub, Google or an emailed code. Only chats, preferences, shared-context handoffs and AI Judge results sync, and only after they're encrypted on your PC with a passphrase that never leaves it. API keys, request logs and project files never sync. Sign out any time; **Delete my account** removes everything from the server. Setting up the account server: [docs/accounts-setup.md](docs/accounts-setup.md).
 
+See the [Privacy Policy](https://pawserwaffe.github.io/free-llm-stack/privacy.html) and [Terms of Service](https://pawserwaffe.github.io/free-llm-stack/terms.html).
+
 ## The promise, and how you can check it
 
 | Promise | Where to verify it |

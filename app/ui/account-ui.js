@@ -21,7 +21,7 @@
       To sync anyway, connect your own free Supabase project below.</p>`;
     if (!st.signedIn) return `
       <h3>Sign in</h3>
-      <p class="muted small">New here? Signing in creates your account. Free LLM Stack only uses it to sync the items listed below.</p>
+      <p class="muted small">New here? Signing in creates your account. Free LLM Stack only uses it to sync the items listed below. By signing in you agree to the <a href="#" data-ext="https://pawserwaffe.github.io/free-llm-stack/terms.html">Terms</a> and <a href="#" data-ext="https://pawserwaffe.github.io/free-llm-stack/privacy.html">Privacy Policy</a>.</p>
       <div class="acct-btns">
         <button class="primary" data-provider="github" ${busy ? 'disabled' : ''}>Continue with GitHub</button>
         <button class="primary" data-provider="google" ${busy ? 'disabled' : ''}>Continue with Google</button>
@@ -72,6 +72,7 @@
   $('#acct-main').addEventListener('click', async e => {
     const t = e.target.closest('button, a'); if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
+    if (t.dataset.ext) { S.openExternal(t.dataset.ext); return; }
     if (t.dataset.provider) {
       busy = 'oauth'; await load();
       const r = await S.syncSignIn(t.dataset.provider);
@@ -134,6 +135,7 @@
     toast('Saved. Sign in to your own project.', 'good'); load();
   };
   $('#acct-reset').onclick = async () => { await S.syncSetProject('', ''); await S.syncSignOut(); hasPass = null; $('#acct-url').value = ''; toast('Using the built-in project'); load(); };
+  $('#acct-privacy').onclick = e => { e.preventDefault(); S.openExternal('https://pawserwaffe.github.io/free-llm-stack/privacy.html'); };
   $('#acct-guide').onclick = e => { e.preventDefault(); S.openExternal('https://github.com/Pawserwaffe/free-llm-stack/blob/main/docs/accounts-setup.md'); };
 
   // Changes from another PC: refresh what's on screen.
