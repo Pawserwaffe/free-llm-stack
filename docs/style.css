@@ -126,3 +126,38 @@ a.sp-card:hover { text-decoration: none; border-color: var(--acc); }
 .sp-copy { margin-top: 6px; align-self: flex-start; font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--edge); background: var(--glass-strong); color: var(--text); cursor: pointer; }
 .legal .small { font-size: 14px; }
 #sp-wallets { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+
+/* Support page: donate card */
+.sd { margin: 34px 0 10px; padding: 26px 28px; border-radius: 22px; background: rgba(127,127,127,.07); border: 1px solid var(--edge); }
+.sd-head { display: flex; gap: 16px; align-items: flex-start; }
+.legal .sd h2 { margin: 2px 0 4px; font-size: 24px; }
+.legal .sd .sd-head p { margin: 0; }
+.sd-heart { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 15px; background: rgba(224,69,123,.12); }
+.sd-heart svg { width: 24px; height: 24px; fill: none; stroke: #e0457b; stroke-width: 1.7; stroke-linejoin: round; }
+.legal .sd-goal { margin: 16px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(127,127,127,.09); color: var(--text); font-size: 15px; }
+.sd-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.sd-link { padding: 8px 18px; border-radius: 99px; background: var(--glass-strong); border: 1px solid var(--edge); color: var(--text); font-size: 15px; font-weight: 500; }
+.sd-link:hover { text-decoration: none; border-color: var(--acc); }
+.sd-label { font-size: 14px; font-weight: 600; color: var(--text-2); margin: 20px 0 8px; }
+.sd-coins { display: flex; flex-wrap: wrap; gap: 8px; }
+.sd-coins button { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 18px; border-radius: 99px; border: 0; background: rgba(127,127,127,.12); color: var(--text); font: inherit; font-size: 15px; cursor: pointer; transition: background .15s, color .15s; }
+.sd-coins button span { font-size: 12px; color: var(--text-2); }
+.sd-coins button:hover { background: rgba(127,127,127,.2); }
+.sd-coins button.on { background: var(--ink); color: var(--ink-text); }
+.sd-coins button.on span { color: inherit; opacity: .7; }
+.sd-panel { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; align-items: start; margin-top: 14px; padding: 20px; border-radius: 18px; background: var(--glass-strong); border: 1px solid var(--edge); }
+.sd-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.sd-qr img { width: 150px; height: 150px; border-radius: 12px; background: #fff; padding: 6px; image-rendering: pixelated; }
+.sd-qr span { font-size: 12px; color: var(--text-2); }
+.sd-body { min-width: 0; }
+.sd-body .sd-label { margin-top: 2px; }
+.sd-addr { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 12px; background: rgba(127,127,127,.09); border: 1px solid var(--edge); }
+.legal .sd-addr code { flex: 1; min-width: 0; font-size: 13px; word-break: break-all; background: none; padding: 0; user-select: all; }
+.sd-addr button { flex: none; padding: 7px 16px; border-radius: 99px; border: 0; background: var(--ink); color: var(--ink-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.legal .sd-steps { margin: 14px 0 0; padding-left: 22px; }
+.legal .sd-steps li { font-size: 15px; margin: 3px 0; }
+.legal .sd-tip { margin: 8px 0 0; font-size: 14px; }
+.legal .sd-thanks { margin: 10px 0 0; font-size: 15px; font-weight: 600; color: #e0457b; }
+.legal .sd-fine { grid-column: 1 / -1; margin: 10px 0 0; font-size: 13px; }
+@media (max-width: 640px) { .sd { padding: 20px; } .sd-panel { grid-template-columns: 1fr; } .sd-qr { align-items: flex-start; } }
+.legal .sd-coins button b { color: inherit; }

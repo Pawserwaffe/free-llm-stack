@@ -2,7 +2,7 @@
   "_howTo": [
     "Fill in a url (for links) or an address (for wallets) and that option appears on support.html. Empty ones stay hidden.",
     "image is optional: a QR code or logo. Put the file in docs/img/support/ and write e.g. \"img/support/bitcoin.png\", or paste a full https:// image URL.",
-    "note is a short line shown under the name. Add, remove or reorder entries freely.",
+    "note is a short line shown with the entry (for wallets, an extra tip). Add, remove or reorder entries freely.",
     "goal is optional text shown at the top, e.g. what you're raising money for. Leave it empty to hide it.",
     "Changes go live on the website when this file is pushed to main (GitHub Pages). The app bundles this file and the images when it is built, so it picks up changes in the next release."
   ],
@@ -17,7 +17,7 @@
   ],
   "wallets": [
     { "name": "Bitcoin", "symbol": "BTC", "network": "Bitcoin", "address": "bc1qazzfh7k6dt7g5yv9kh9u00lhet77eyc4fw3jj0", "image": "img/support/bitcoin.png" },
-    { "name": "Ethereum", "symbol": "ETH", "network": "Ethereum (ERC-20 tokens like USDC also work)", "address": "0x81CD13C08CF8df88630e0d6fc1e90cEa2fb5a019", "image": "img/support/ethereum.png" },
+    { "name": "Ethereum", "symbol": "ETH", "network": "Ethereum", "address": "0x81CD13C08CF8df88630e0d6fc1e90cEa2fb5a019", "image": "img/support/ethereum.png", "note": "USDC and other ERC-20 tokens on Ethereum work too." },
     { "name": "Solana", "symbol": "SOL", "network": "Solana", "address": "4JEHnqFehM3wWpW85hrSvAdxmip6Hrx3SK8UBqc7rbRf", "image": "img/support/solana.png" },
     { "name": "Litecoin", "symbol": "LTC", "network": "Litecoin", "address": "LcfSoVpPZp9YRYPTtsj467feM7naz7GLQA", "image": "img/support/litecoin.png" },
     { "name": "Monero", "symbol": "XMR", "network": "Monero", "address": "", "image": "" }

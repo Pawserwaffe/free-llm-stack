@@ -472,22 +472,26 @@
     <section class="page" id="page-support">
       <h1>Support the project</h1>
       <p class="sub">Optional. Free LLM Stack stays free for everyone, with every feature, whether you donate or not.</p>
-      <div class="card sup-cta">
-        <div>
-          <h3>Keep it free, for everyone</h3>
-          <p class="muted">If the app saves you money or time, a donation helps keep it maintained and growing. Donations are gifts: they don't unlock features, support or priority.</p>
+      <div class="card sd" id="sup-donate">
+        <div class="sd-head">
+          <span class="sd-heart"><svg class="i"><use href="#i-heart"/></svg></span>
+          <div>
+            <h3>Chip in, if you'd like</h3>
+            <p class="muted">Any amount helps keep Free LLM Stack free for everyone. It's a gift, not a purchase: you get the same app either way.</p>
+          </div>
         </div>
-        <div class="sup-btns">
-          <button class="primary" data-ext="https://pawserwaffe.github.io/free-llm-stack/support.html"><svg class="i"><use href="#i-heart"/></svg>Ways to support</button>
-          <button class="ghost" data-ext="https://github.com/Pawserwaffe/free-llm-stack">Star on GitHub</button>
+        <p class="sd-goal" id="sup-goal" hidden></p>
+        <div class="sd-links" id="sup-links" hidden></div>
+        <div id="sup-crypto" hidden>
+          <div class="sd-label">Pick a coin you have</div>
+          <div class="sd-coins" id="sup-coins" role="tablist"></div>
+          <div class="sd-panel" id="sup-panel"></div>
         </div>
-      </div>
-      <div id="sup-donate" hidden>
-        <h2 class="sup-h">Donate</h2>
-        <p class="muted small" id="sup-goal" hidden></p>
-        <div class="sup-links" id="sup-links"></div>
-        <p class="muted small" id="sup-crypto-note" hidden>Send only the coin named on each card, on the network shown. Crypto payments can't be reversed, and blockchain transactions are public.</p>
-        <div class="sup-wallets" id="sup-wallets"></div>
+        <p class="muted" id="sup-soon" hidden>Ways to donate are coming soon.</p>
+        <div class="sd-alt">
+          <span class="muted">Not into crypto? A star on GitHub or telling a friend helps too.</span>
+          <button class="ghost sm" data-ext="https://github.com/Pawserwaffe/free-llm-stack">Star on GitHub</button>
+        </div>
       </div>
       <h2 class="sup-h">What donations go towards</h2>
       <div class="promise-grid">

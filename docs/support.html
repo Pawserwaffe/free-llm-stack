@@ -52,21 +52,23 @@
       <li>The full source code is public on <a href="https://github.com/Pawserwaffe/free-llm-stack">GitHub</a>.</li>
     </ul>
 
-    <h2>Donate</h2>
-    <p id="goal" class="sp-goal" hidden></p>
-
-    <div id="sp-links" class="sp-grid" hidden></div>
-
-    <div id="sp-wallets-wrap" hidden>
-      <h3>Crypto</h3>
-      <p>Send only the coin named on each card, on the network shown. Crypto payments can't be reversed, and blockchain transactions are public.</p>
-      <div id="sp-wallets" class="sp-grid"></div>
-    </div>
-
-    <div id="sp-empty" class="tldr" hidden>
-      <h2>Coming soon</h2>
-      <p>Ways to donate will appear here shortly. In the meantime, the best support is a star on <a href="https://github.com/Pawserwaffe/free-llm-stack">GitHub</a>, a bug report, or telling a friend.</p>
-    </div>
+    <section class="sd" id="donate">
+      <div class="sd-head">
+        <span class="sd-heart"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></span>
+        <div>
+          <h2>Chip in, if you'd like</h2>
+          <p>Any amount helps keep Free LLM Stack free for everyone. It's a gift, not a purchase: you get the same app either way.</p>
+        </div>
+      </div>
+      <p id="goal" class="sd-goal" hidden></p>
+      <div id="sp-links" class="sd-links" hidden></div>
+      <div id="sp-crypto" hidden>
+        <div class="sd-label">Pick a coin you have</div>
+        <div class="sd-coins" id="sp-coins" role="tablist"></div>
+        <div class="sd-panel" id="sp-panel"></div>
+      </div>
+      <p id="sp-empty" hidden>Ways to donate are coming soon. In the meantime, a star on <a href="https://github.com/Pawserwaffe/free-llm-stack">GitHub</a>, a bug report, or telling a friend helps a lot.</p>
+    </section>
 
     <h2>Other ways to help</h2>
     <ul>
@@ -91,41 +93,52 @@
 <script>
 (async () => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const safeUrl = u => /^(https?:)?\/\//i.test(u) || /^[\w./-]+$/.test(u) ? u : '';
+  const safeUrl = u => /^https?:\/\//i.test(u) || /^[\w./-]+$/.test(u) ? u : '';
   const $ = id => document.getElementById(id);
   let cfg = {};
   try { cfg = await (await fetch('support.json', { cache: 'no-cache' })).json(); } catch {}
-  const links = (cfg.links || []).filter(l => safeUrl((l.url || '').trim()));
+  const links = (cfg.links || []).filter(l => /^https:\/\//i.test((l.url || '').trim()));
   const wallets = (cfg.wallets || []).filter(w => (w.address || '').trim());
+  let pick = 0;
 
   if (cfg.goal) { $('goal').textContent = cfg.goal; $('goal').hidden = false; }
-
   if (links.length) {
-    $('sp-links').innerHTML = links.map(l => `
-      <a class="sp-card" href="${esc(safeUrl(l.url.trim()))}" target="_blank" rel="noopener">
-        ${l.image && safeUrl(l.image) ? `<img src="${esc(safeUrl(l.image))}" alt="">` : ''}
-        <b>${esc(l.name)}</b>${l.note ? `<span>${esc(l.note)}</span>` : ''}
-      </a>`).join('');
+    $('sp-links').innerHTML = links.map(l => `<a class="sd-link" href="${esc(l.url.trim())}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join('');
     $('sp-links').hidden = false;
   }
 
-  if (wallets.length) {
-    $('sp-wallets').innerHTML = wallets.map((w, i) => `
-      <div class="sp-card sp-wallet">
-        ${w.image && safeUrl(w.image) ? `<img class="sp-qr" src="${esc(safeUrl(w.image))}" alt="${esc(w.name)} QR code">` : ''}
-        <b>${esc(w.name)}${w.symbol ? ` <em>${esc(w.symbol)}</em>` : ''}</b>
-        ${w.network ? `<span>Network: ${esc(w.network)}</span>` : ''}
-        <code id="addr-${i}">${esc(w.address.trim())}</code>
-        <button type="button" class="sp-copy" data-i="${i}">Copy address</button>
-      </div>`).join('');
-    $('sp-wallets-wrap').hidden = false;
-    $('sp-wallets').addEventListener('click', async e => {
-      const b = e.target.closest('.sp-copy'); if (!b) return;
-      await navigator.clipboard.writeText($(`addr-${b.dataset.i}`).textContent);
-      b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy address'), 1500);
-    });
+  function panel() {
+    const w = wallets[pick];
+    const coin = `${w.name}${w.symbol ? ` (${w.symbol})` : ''}`, net = w.network || w.name, img = safeUrl(w.image || '');
+    $('sp-coins').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === pick); b.setAttribute('aria-selected', i === pick); });
+    $('sp-panel').innerHTML = `
+      ${img ? `<div class="sd-qr"><img src="${esc(img)}" alt="QR code for the ${esc(w.name)} address"><span>Scan with your wallet app</span></div>` : ''}
+      <div class="sd-body">
+        <div class="sd-label">Send ${esc(coin)} to</div>
+        <div class="sd-addr"><code>${esc(w.address.trim())}</code><button type="button" id="sp-copy">Copy</button></div>
+        <ol class="sd-steps">
+          <li>Open your wallet or exchange and choose <b>Send</b>.</li>
+          <li>Scan the code, or paste the address.</li>
+          <li>If it asks for a network, choose <b>${esc(net)}</b>. Send any amount you like.</li>
+        </ol>
+        ${w.note ? `<p class="sd-tip">${esc(w.note)}</p>` : ''}
+        <p class="sd-thanks" id="sp-thanks" hidden>Thank you, it really helps.</p>
+      </div>
+      <p class="sd-fine">Use only the ${esc(net)} network for this address: anything sent on another network can be lost. Crypto can't be refunded, and transactions are public on the blockchain.</p>`;
   }
 
+  if (wallets.length) {
+    $('sp-coins').innerHTML = wallets.map((w, i) => `<button type="button" role="tab" data-i="${i}"><b>${esc(w.name)}</b>${w.symbol ? `<span>${esc(w.symbol)}</span>` : ''}</button>`).join('');
+    $('sp-coins').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick = +b.dataset.i; panel(); } });
+    $('sp-panel').addEventListener('click', async e => {
+      if (!e.target.closest('#sp-copy')) return;
+      await navigator.clipboard.writeText(wallets[pick].address.trim());
+      const b = $('sp-copy'); b.textContent = 'Copied'; setTimeout(() => { if (b.isConnected) b.textContent = 'Copy'; }, 1600);
+      $('sp-thanks').hidden = false;
+    });
+    $('sp-crypto').hidden = false;
+    panel();
+  }
   $('sp-empty').hidden = !!(links.length || wallets.length);
 })();
 </script>

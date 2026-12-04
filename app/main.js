@@ -440,7 +440,7 @@ ipcMain.handle('support:get', () => {
   return {
     goal: String(cfg.goal || ''),
     links: (cfg.links || []).filter(l => /^https:\/\//i.test(l.url || '')).map(l => ({ name: l.name, note: l.note || '', url: l.url })),
-    wallets: (cfg.wallets || []).filter(w => (w.address || '').trim()).map(w => ({ name: w.name, symbol: w.symbol || '', network: w.network || '', address: w.address.trim(), qr: image(w.image) })),
+    wallets: (cfg.wallets || []).filter(w => (w.address || '').trim()).map(w => ({ name: w.name, symbol: w.symbol || '', network: w.network || '', address: w.address.trim(), note: w.note || '', qr: image(w.image) })),
   };
 });
 ipcMain.handle('auth:status', async () => {
