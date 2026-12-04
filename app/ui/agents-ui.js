@@ -23,7 +23,7 @@
           : `<button class="${pending ? 'ghost' : 'primary'}" data-install="${a.id}" ${a.canInstall ? '' : 'disabled'}>${pending ? 'Installing… check again' : 'Install'}</button>`}
         <div class="hint ag-hint">${a.installed
           ? `${a.mcp ? 'Gets your plugins · ' : 'No plugin support · '}<a href="#" data-docs="${esc(a.docs)}">Docs</a>`
-          : a.canInstall ? `Runs <code>${esc(a.install)}</code> in a terminal window.` : 'Needs Node.js (npm) first: <a href="#" data-docs="https://nodejs.org">nodejs.org</a>'}</div>`;
+          : a.canInstall ? `Installs in a terminal window with:<code>${esc(a.install)}</code>` : 'Needs Node.js (npm) first: <a href="#" data-docs="https://nodejs.org">nodejs.org</a>'}</div>`;
       $('#ag-grid').insertBefore(card, fb);
     }
   }

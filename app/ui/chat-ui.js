@@ -52,13 +52,14 @@
   composer.innerHTML = `
     <textarea id="chat-input" rows="1" placeholder="Ask anything" spellcheck="true"></textarea>
     <div class="composer-row">
-      <select id="chat-model" title="Model"><option value="auto">Auto</option></select>
+      <span id="chat-model-slot"></span>
       <span class="note" id="chat-note"></span>
       <button class="send-btn" id="chat-send" title="Send (Enter)"><svg class="i"><use href="#i-arrow-up"/></svg></button>
     </div>`;
   const input = composer.querySelector('#chat-input');
   const sendBtn = composer.querySelector('#chat-send');
-  const modelSel = composer.querySelector('#chat-model');
+  const modelSel = window.createModelPicker();
+  composer.querySelector('#chat-model-slot').replaceWith(modelSel.el);
 
   function place() {
     const empty = chat.messages.length === 0;
@@ -82,14 +83,8 @@
     $('#chat-note').textContent = gatewayUp() ? '' : 'Starting…';
   }
 
-  async function loadModels() {
-    const cur = modelSel.value || 'auto';
-    const r = await S.api('GET', '/v1/models');
-    const list = r.ok ? (r.data.data || []).filter(m => m.available && !/^(auto|fusion|claude-)/.test(m.id)) : [];
-    modelSel.innerHTML = `<option value="auto">Auto</option><option value="auto:smart">Smartest</option><option value="auto:fast">Fastest</option>`
-      + (list.length ? `<optgroup label="Models">${list.map(m => `<option value="${esc(m.id)}">${esc(m.name || m.id)}</option>`).join('')}</optgroup>` : '');
-    modelSel.value = [...modelSel.options].some(o => o.value === cur) ? cur : 'auto';
-  }
+  // The picker fills itself from the model catalog; refresh it when the gateway comes up.
+  const loadModels = () => modelSel.refresh();
 
   // ---------- rendering ----------
   function msgEl(m) {
@@ -198,7 +193,7 @@
     if (busyId) S.playStop(busyId);
     const c = await S.chatsGet(id); if (!c) return renderList();
     chat = { id: c.id, title: c.title, messages: c.messages };
-    if (c.model && [...modelSel.options].some(o => o.value === c.model)) modelSel.value = c.model;
+    if (c.model && modelSel.has(c.model)) modelSel.value = c.model;
     document.querySelector('[data-page=home]').click();
     renderAll(); renderList();
   }

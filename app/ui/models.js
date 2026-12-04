@@ -173,6 +173,7 @@
       opts('#cc-fast', fast, [['auto:fast', 'Fastest available (recommended)'], ['auto:balanced', 'Balanced'], ['auto', 'Follow routing mode']]);
     };
     window.stackModels.onLoaded?.();
+    document.dispatchEvent(new Event('models:loaded'));
   }
 
   async function load() {
@@ -189,5 +190,5 @@
   $('#compare-close').onclick = () => $('#compare-modal').classList.remove('show');
   $('#compare-modal').onclick = e => { if (e.target.id === 'compare-modal') e.target.classList.remove('show'); };
 
-  window.stackModels = { load, rerender: () => data.models.length && render(), get data() { return data; } };
+  window.stackModels = { load, rerender: () => data.models.length && render(), get data() { return data; }, group, sorted, TIER_INFO };
 })();
