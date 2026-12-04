@@ -99,7 +99,7 @@ See the [Privacy Policy](https://pawserwaffe.github.io/free-llm-stack/privacy.ht
 
 | Page | What it does |
 |---|---|
-| Chat (home) | Chat with any free model: saved history, markdown, copy and regenerate |
+| Chat (home) | Chat with any free model: attach images, PDFs and code files; web search with cited sources; ask questions about a folder of your own documents; compare 2 to 4 models side by side; saved assistants on "/"; memory you control; edit, regenerate and switch between versions; run HTML, SVG and JS in a sandboxed preview; voice input. If no cloud model can answer and Ollama is running on your PC, it answers locally instead |
 | Coding agents | Install and open Claude Code, Codex CLI, OpenCode, Qwen Code and Aider on the free pool; MCP plugins for all of them; optional Freebuff |
 | Shared context | Per-project memory shared by every AI: activity log, handoff briefing, four ways to connect any AI |
 | Models | Every free model ranked from most to least powerful, with side-by-side comparison |
@@ -109,9 +109,9 @@ See the [Privacy Policy](https://pawserwaffe.github.io/free-llm-stack/privacy.ht
 | Tokens | Free allowance, usage, token saver settings and savings, the "10.1B" explanation, more ways to get free tokens |
 | Ledger | Every request, live |
 | Transparency | Promises, free-only check, data flow, provider data practices, export and delete your data, licenses |
-| Settings | Gateway controls and log, light marble (default) / dark marble / hacker / system theme, connection snippets, startup behaviour |
+| Settings | Memory, assistants, Quick Ask, gateway controls and log, light marble (default) / dark marble / hacker / system theme, connection snippets, startup behaviour |
 
-**Shortcuts:** Ctrl+K opens the command palette, Ctrl+1 to Ctrl+9 switch pages, Ctrl+, opens Settings and Ctrl+Shift+L toggles light/dark.
+**Shortcuts:** Ctrl+Shift+Space opens Quick Ask over any app (it can also summarise, fix or translate your clipboard), Ctrl+K opens the command palette, Ctrl+1 to Ctrl+9 switch pages, Ctrl+, opens Settings and Ctrl+Shift+L toggles light/dark.
 
 ## Connect any AI
 

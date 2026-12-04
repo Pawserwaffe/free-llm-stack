@@ -4,7 +4,8 @@
 // The gateway runs as a child process under a real Node binary (bundled in the
 // installer, the system `node` in development), because its native SQLite
 // module is built for that Node, not for Electron.
-const { app, BrowserWindow, Tray, Menu, ipcMain, shell, dialog, nativeImage, safeStorage, clipboard } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, shell, dialog, nativeImage, safeStorage, clipboard, globalShortcut, session } = require('electron');
+const { registerFeatures } = require('./features');
 const { spawn, execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -290,6 +291,8 @@ ipcMain.handle('ollama:detect', async () => {
 // Playground: stream a chat completion, forwarding deltas to the window.
 const playStreams = new Map();
 ipcMain.handle('play:send', async (_e, { id, model, messages, noCache, contextSkipped = 0 }) => {
+  const send = (ch, p) => { if (!_e.sender.isDestroyed()) _e.sender.send(ch, p); };
+  const textOf = c => typeof c === 'string' ? c : Array.isArray(c) ? c.filter(p => p?.type === 'text').map(p => p.text).join('\n') : '';
   const key = await getUnifiedKey();
   if (!key) return { ok: false, error: 'Start the gateway first.' };
   const ctrl = new AbortController();
@@ -330,13 +333,51 @@ ipcMain.handle('play:send', async (_e, { id, model, messages, noCache, contextSk
         if (d) { if (first === null) first = Date.now() - start; text += d; send('play:delta', { id, delta: d }); }
       }
     }
-    ctx?.addEvent(ctx.activeId(), { source: 'playground', agent: 'Playground', model: served, user: lastUser?.content || '', assistant: text });
+    ctx?.addEvent(ctx.activeId(), { source: 'playground', agent: 'Playground', model: served, user: textOf(lastUser?.content), assistant: text });
     saver.store(prep.key, { text, model: served, usage });
     return { ok: true, served, usage, strategy, ttfbMs: first, totalMs: Date.now() - start, text, saved: prep.saved, savedTotal };
   } catch (e) {
-    return { ok: false, error: e.name === 'AbortError' ? 'Stopped' : e.message, text };
+    if (e.name === 'AbortError') return { ok: false, error: 'Stopped', text };
+    // Offline fallback: if no cloud route could answer and nothing streamed yet,
+    // try a model running locally in Ollama, when one is available.
+    if (!text && settings.ollamaFallback !== false) {
+      const local = await ollamaFallback({ id, messages, send, signal: ctrl.signal, textOf }).catch(() => null);
+      if (local?.text) {
+        ctx?.addEvent(ctx.activeId(), { source: 'playground', agent: 'Playground', model: local.served, user: textOf(lastUser?.content), assistant: local.text });
+        return { ok: true, served: local.served, usage: null, strategy: 'offline-fallback', fallback: true, fallbackReason: e.message, ttfbMs: local.ttfbMs, totalMs: Date.now() - start, text: local.text, saved: prep?.saved || {}, savedTotal: 0 };
+      }
+    }
+    return { ok: false, error: e.message, text };
   } finally { playStreams.delete(id); }
 });
+
+// Picks a local chat model (not an embedding model) and streams the answer from Ollama.
+async function ollamaFallback({ id, messages, send, signal, textOf }) {
+  const tags = await (await fetch('http://127.0.0.1:11434/api/tags', { signal: AbortSignal.timeout(1500) })).json();
+  const names = (tags.models || []).map(m => m.name).filter(n => !/embed|bge|minilm|nomic|rerank/i.test(n));
+  if (!names.length) return null;
+  const model = names[0];
+  const start = Date.now();
+  const res = await fetch('http://127.0.0.1:11434/v1/chat/completions', {
+    method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, stream: true, messages: messages.map(m => ({ role: m.role, content: textOf(m.content) })) }),
+  });
+  if (!res.ok) return null;
+  const decoder = new TextDecoder(); let buf = '', text = '', first = null;
+  for await (const chunk of res.body) {
+    buf += decoder.decode(chunk, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim(); if (data === '[DONE]') continue;
+      let j; try { j = JSON.parse(data); } catch { continue; }
+      const d = j.choices?.[0]?.delta?.content;
+      if (d) { if (first === null) first = Date.now() - start; text += d; send('play:delta', { id, delta: d }); }
+    }
+  }
+  return { text, served: `ollama/${model} (offline fallback)`, ttfbMs: first };
+}
 ipcMain.handle('play:stop', (_e, id) => { playStreams.get(id)?.abort(); return true; });
 
 // ---------- launching tools in a terminal ----------
@@ -454,6 +495,7 @@ ipcMain.handle('settings:get', async () => ({
   hasKey: !!(await getUnifiedKey()),
   manualKey: !!savedKey(),
   lastFolder: settings.lastFolder,
+  docsFolder: settings.docsFolder || '',
   routing: settings.routing,
   keyStrategy: settings.keyStrategy,
   claudeMain: settings.claudeMain,
@@ -516,7 +558,7 @@ ipcMain.handle('chats:get', (_e, id) => loadChats().find(c => c.id === id) || nu
 ipcMain.handle('chats:save', (_e, chat) => {
   if (!chat?.id || !Array.isArray(chat.messages)) return false;
   const list = loadChats().filter(c => c.id !== chat.id);
-  list.push({ id: String(chat.id), title: String(chat.title || 'New chat').slice(0, 120), updated: Date.now(), model: chat.model, messages: chat.messages.slice(-200) });
+  list.push({ id: String(chat.id), title: String(chat.title || 'New chat').slice(0, 120), updated: Date.now(), model: chat.model, assistant: chat.assistant, messages: chat.messages.slice(-200) });
   saveChats(list); scheduleSync(); return true;
 });
 ipcMain.handle('chats:delete', (_e, id) => { saveChats(loadChats().filter(c => c.id !== id)); scheduleSync(); return true; });
@@ -707,7 +749,7 @@ function scheduleSync(ms = 15000) {
   const s = sync.status(); if (!s.signedIn || !s.unlocked) return;
   clearTimeout(syncTimer); syncTimer = setTimeout(() => sync.syncNow(), ms);
 }
-const PREF_KEYS = ['theme', 'routing', 'keyStrategy', 'claudeMain', 'claudeFast', 'plugins'];
+const PREF_KEYS = ['theme', 'routing', 'keyStrategy', 'claudeMain', 'claudeFast', 'plugins', 'assistants', 'memory', 'quickAsk'];
 const SAVER_KEYS = ['cache', 'trim', 'smartContext', 'reuseCode', 'compact', 'compactAt', 'concise', 'maxOutput', 'historyLimit'];
 const pendingCtxFile = () => path.join(app.getPath('userData'), 'sync-context.json');
 const readPendingCtx = () => { try { return JSON.parse(fs.readFileSync(pendingCtxFile(), 'utf8')); } catch { return {}; } };
@@ -828,6 +870,13 @@ ipcMain.handle('judge:run', async (_e, { tasks = [], custom, candidates = [], ju
   return { runs: made, cancelled: judgeCancel };
 });
 
+// ---------- AI features (features.js) ----------
+const features = registerFeatures({
+  ipcMain, BrowserWindow, dialog, shell, clipboard, globalShortcut, session, app, BASE,
+  getKey: () => getUnifiedKey(), getSettings: () => settings, saveSettings, scheduleSync: () => scheduleSync(), log,
+  getMainWindow: () => (win && !win.isDestroyed() ? win : null), preload: path.join(__dirname, 'preload.js'), icon: ICON,
+});
+
 // ---------- lifecycle ----------
 app.on('second-instance', showWindow);
 app.whenReady().then(async () => {
@@ -849,6 +898,7 @@ app.whenReady().then(async () => {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png')));
   tray.on('click', showWindow);
   refreshTray();
+  features.registerQuick();
   if (!process.argv.includes('--hidden')) createWindow();
   if (settings.autoStartGateway) startGateway();
   else if (await probe()) setState('external');

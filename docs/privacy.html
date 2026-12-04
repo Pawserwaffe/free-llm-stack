@@ -49,13 +49,18 @@
     <p>The app stores the following in <code>%APPDATA%\Free LLM Stack</code> on your computer. None of it is sent to us:</p>
     <ul>
       <li>Provider API keys and the unified gateway key, encrypted with AES-256-GCM and Windows' per-user protection.</li>
-      <li>Your chats, settings, AI Judge results, shared-context handoffs and notes.</li>
+      <li>Your chats (including files you attach to them), settings, saved assistants, memory facts, AI Judge results, shared-context handoffs and notes.</li>
+      <li>If you use Docs in chat, a search index of the folder you pick. Your documents are read on your PC and aren't uploaded; only the few excerpts that match a message are sent with it to the AI provider.</li>
       <li>A log of the requests made through the app, its token-saver cache and its usage statistics.</li>
     </ul>
     <p>You can export this data or delete your history from the app's Transparency page, or delete the folder. Uninstalling the app leaves the folder in place so that reinstalling keeps your setup.</p>
 
     <h2>AI providers you connect</h2>
     <p>When you chat, or when a tool connected to the app sends a request, the app forwards your prompt to the AI provider it routes to, using the API keys you added. Each provider handles your prompts under its own privacy policy and terms, and some free tiers log prompts or use them for training. The app's Transparency page shows what is known about each provider. Keep sensitive or personal data out of prompts you send to providers you don't trust with it.</p>
+    <p>The same applies to images and files you attach, document excerpts added by Docs, saved memory facts (sent with each chat message while memory is on), and voice recordings you make with the microphone button, which go to a speech-to-text provider through your gateway. If nothing in the cloud can answer and you run Ollama on your PC, the message is answered by that local model instead and doesn't leave your PC.</p>
+
+    <h3>Web search</h3>
+    <p>Web search is off unless you switch on <b>Web</b> for a message. The text of that message is then sent as a search query to the search engines set up in your gateway, or to DuckDuckGo, under their own privacy policies. The app then downloads the top few result pages, without cookies, and adds their text to your message for the AI provider.</p>
 
     <h2>The optional account and sync</h2>
     <p>Accounts are optional and off until you sign in on the app's Account page. They exist only to copy a small set of your data between your own PCs.</p>
@@ -72,7 +77,7 @@
     <h3>What sync stores</h3>
     <p>When you turn sync on, you choose a sync passphrase. The app turns it into an encryption key on your PC (scrypt), and encrypts each synced item with AES-256-GCM before uploading it. Your passphrase and key never leave your PC. The server stores:</p>
     <ul>
-      <li>One encrypted blob per chat, AI Judge result and shared-context handoff, plus one for your preferences (theme, routing mode, agent models, token-saver and plugin choices).</li>
+      <li>One encrypted blob per chat, AI Judge result and shared-context handoff, plus one for your preferences (theme, routing mode, agent models, token-saver and plugin choices, saved assistants, memory facts and Quick Ask settings).</li>
       <li>For each item: its type (for example "chat"), a keyed hash used as its ID, whether it was deleted, and when it last changed.</li>
       <li>A random salt and a small encrypted value used to check your passphrase.</li>
     </ul>

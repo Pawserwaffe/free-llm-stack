@@ -32,7 +32,10 @@
       "ui/**",
       "assets/**",
       "tools/**",
-      "package.json"
+      "features.js",
+      "package.json",
+      "!**/node_modules/pdf-parse/test/**",
+      "!**/node_modules/pdf-parse/lib/pdf.js/{v1.10.88,v1.9.426,v2.0.550}/**"
     ],
     "asarUnpack": [
       "tools/**"
@@ -97,5 +100,8 @@
   "devDependencies": {
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "pdf-parse": "^1.1.1"
   }
 }

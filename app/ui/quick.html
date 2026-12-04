@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Quick Ask</title>
+<link rel="stylesheet" href="theme.css">
+<script src="theme-boot.js"></script>
+</head>
+<body class="quick">
+<div class="qa" id="qa">
+  <div class="qa-top">
+    <svg class="qa-logo" viewBox="0 0 24 24"><path d="M12 2.5l2.2 6.6 6.8 2.4-6.8 2.4L12 20.5l-2.2-6.6L3 11.5l6.8-2.4z"/></svg>
+    <input id="qa-in" type="text" placeholder="Ask anything…" spellcheck="true" autocomplete="off">
+    <kbd>Esc</kbd>
+  </div>
+  <div class="qa-acts" id="qa-acts">
+    <span>With your clipboard:</span>
+    <button data-q="Summarise this in a few short bullet points:">Summarise</button>
+    <button data-q="Fix the spelling, grammar and clarity of this text. Reply with only the corrected text:">Fix writing</button>
+    <button data-q="Translate this into English (or, if it's already English, into Spanish). Reply with only the translation:">Translate</button>
+    <button data-q="Explain this simply:">Explain</button>
+  </div>
+  <div class="qa-out" id="qa-out" hidden></div>
+  <div class="qa-foot" id="qa-foot" hidden>
+    <span class="qa-meta" id="qa-meta"></span>
+    <button id="qa-copy">Copy</button>
+    <button id="qa-app">Continue in app</button>
+  </div>
+</div>
+<script src="quick.js"></script>
+</body>
+</html>

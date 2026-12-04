@@ -11,6 +11,8 @@ license texts ship with the app as noted.
 | Electron | 45.5.0 | MIT | `LICENSE.electron.txt` |
 | Chromium and its components | bundled with Electron | various | `LICENSES.chromium.html` |
 | Node.js runtime | 24.21.0 | MIT, plus bundled third-party components | https://github.com/nodejs/node/blob/v24.21.0/LICENSE |
+| pdf-parse (reads text from attached PDFs) | 1.1.1 | MIT | inside the app at `node_modules/pdf-parse/LICENSE` |
+| PDF.js, © Mozilla Foundation (bundled by pdf-parse) | 1.10.100 | Apache-2.0 | header of `node_modules/pdf-parse/lib/pdf.js/v1.10.100/build/pdf.js` |
 | Geist and Geist Mono fonts, © 2023 Vercel | variable | SIL Open Font License 1.1 | `ui/fonts/OFL-Geist.txt` (inside the app) |
 
 ## Freebuff
