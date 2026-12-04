@@ -628,10 +628,22 @@
     </div>
     </div>
 
+    <div class="setup-cols" id="setup-optional">
+    <div class="setup-sec" id="su-acct-sec" hidden>
+      <h3>Sync between PCs · optional</h3>
+      <p class="muted small su-acct-text">Carry your <b>chats, preferences, project handoffs and Judge results</b> to other PCs. Encrypted with a passphrase only you know; keys never sync. Skip it and nothing leaves this PC.</p>
+      <div class="su-acct-btns" id="su-acct-btns">
+        <button class="ghost sm" data-su-provider="github">GitHub</button>
+        <button class="ghost sm" data-su-provider="google">Google</button>
+        <button class="ghost sm" id="su-acct-email">Email</button>
+      </div>
+      <div class="small su-acct-status" id="su-acct-status" hidden></div>
+    </div>
     <div class="setup-sec">
       <h3>Optional</h3>
       <label class="toggle"><input type="checkbox" id="su-freebuff"><span></span>Freebuff coding agent</label>
       <p class="toggle-sub muted small">Free, with ads shown by Freebuff in its own app. We only launch it and earn nothing from them. Off unless you turn it on.</p>
+    </div>
     </div>
 
     <div class="setup-foot"><button class="primary" id="setup-done">Start chatting</button></div>

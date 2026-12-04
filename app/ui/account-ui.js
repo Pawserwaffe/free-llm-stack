@@ -34,8 +34,9 @@
         <p class="small">We sent a sign-in code to <b>${esc(emailSent)}</b>. It can take a minute; check spam too.</p>
         <div class="acct-row"><input type="text" id="acct-code" placeholder="6-digit code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><button class="primary" id="acct-verify" ${busy ? 'disabled' : ''}>Sign in</button></div>
         <p class="small"><a href="#" id="acct-other">Use a different email</a></p>`}`;
-    const who = `<div class="acct-who"><div class="acct-avatar">${esc((st.user.name || st.user.email || '?')[0].toUpperCase())}</div>
-      <div><b>${esc(st.user.name || st.user.email || 'Signed in')}</b><div class="muted small">${st.user.email && st.user.name ? `${esc(st.user.email)} · ` : ''}via ${PROVIDER[st.user.provider] || esc(st.user.provider)}</div></div>
+    const name = (st.user.name || '').trim().length > 1 ? st.user.name.trim() : '';
+    const who = `<div class="acct-who"><div class="acct-avatar">${esc((name || st.user.email || '?')[0].toUpperCase())}</div>
+      <div><b>${esc(name || st.user.email || 'Signed in')}</b><div class="muted small">${st.user.email && name ? `${esc(st.user.email)} · ` : ''}via ${PROVIDER[st.user.provider] || esc(st.user.provider)}</div></div>
       <button class="ghost sm" id="acct-out">Sign out</button></div>`;
     if (!st.unlocked) {
       const first = hasPass === false;

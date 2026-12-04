@@ -822,3 +822,13 @@ td.cost em { display: block; font-style: normal; font-size: 11px; color: var(--t
 button.danger { color: var(--bad, #e5484d); }
 .acct-list { margin: 8px 0 10px; padding-left: 18px; line-height: 1.7; }
 .acct-form { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; margin-top: 8px; }
+
+/* Welcome setup: optional sign-in */
+.setup-cols.one { grid-template-columns: 1fr; }
+.su-acct-text { margin: 2px 0 8px; line-height: 1.5; }
+.su-acct-text b { color: var(--text); font-weight: 600; }
+.su-acct-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.su-acct-status { margin-top: 8px; color: var(--text-2); }
+.su-acct-status a { color: var(--acc); }
+.su-acct-status b { color: var(--text); }
+.su-ok { color: var(--ok); font-weight: 700; }
