@@ -1,0 +1,10 @@
+# Shows a "Sponsor" button on the GitHub repo. Uncomment the lines you use.
+# The custom link points to the site's support page, which lists every option
+# filled in docs/support.json (including crypto wallets).
+
+# github: [Pawserwaffe]
+# ko_fi: your-ko-fi-name
+# buy_me_a_coffee: your-name
+# patreon: your-name
+# open_collective: your-collective
+# custom: ["https://pawserwaffe.github.io/free-llm-stack/support.html"]

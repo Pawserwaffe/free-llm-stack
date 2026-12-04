@@ -112,3 +112,16 @@ footer .muted { width: 100%; font-size: 13px; }
 .legal code { font-size: 14px; padding: 1px 6px; border-radius: 6px; background: rgba(127,127,127,.14); }
 .legal .tldr { border-radius: 18px; padding: 4px 22px 10px; background: rgba(127,127,127,.09); border: 1px solid var(--edge); }
 .legal .tldr h2 { font-size: 18px; margin-top: 16px; }
+
+/* Support page */
+.support .sp-goal { padding: 12px 16px; border-radius: 14px; background: rgba(127,127,127,.09); border: 1px solid var(--edge); color: var(--text); }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 22px 0; }
+.sp-card { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border-radius: 16px; background: rgba(127,127,127,.09); border: 1px solid var(--edge); color: var(--text); min-width: 0; }
+a.sp-card:hover { text-decoration: none; border-color: var(--acc); }
+.sp-card img { max-height: 34px; max-width: 120px; object-fit: contain; align-self: flex-start; margin-bottom: 4px; }
+.sp-card img.sp-qr { max-height: none; max-width: 100%; width: 160px; align-self: center; border-radius: 10px; background: #fff; padding: 6px; }
+.sp-card b em { font-style: normal; font-weight: 500; color: var(--text-2); font-size: 14px; }
+.sp-card span { font-size: 14px; color: var(--text-2); }
+.sp-card code { margin-top: 6px; font-size: 12.5px; word-break: break-all; padding: 6px 8px; border-radius: 8px; background: rgba(127,127,127,.14); }
+.sp-copy { margin-top: 6px; align-self: flex-start; font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--edge); background: var(--glass-strong); color: var(--text); cursor: pointer; }
+.legal .small { font-size: 14px; }

@@ -141,6 +141,10 @@ The installer lands in `dist\`.
 - `docs/`: the [website](https://pawserwaffe.github.io/free-llm-stack/), served by GitHub Pages.
 - Fonts: Geist and Geist Mono (SIL OFL 1.1), bundled in `app/ui/fonts`.
 
+## Support
+
+Free LLM Stack is free, with no ads, tracking or paid plan, and it stays that way. If it's useful to you, you can chip in towards a code-signing certificate, sync hosting and keeping up with providers on the [support page](https://pawserwaffe.github.io/free-llm-stack/support.html). Starring the repo and reporting broken providers help too.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Bundled components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
